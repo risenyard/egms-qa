@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "egms-qa"
 version = "1.0.1"
-description = "EGMS-QA: natural-language question answering over persistent-scatterer displacement time series"
+description = "EGMS-QA: natural-language question answering over European Ground Motion Service vertical displacement time series"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

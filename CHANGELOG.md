@@ -3,6 +3,16 @@
 All notable changes to EGMS-QA are documented here. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- Documentation: EGMS Ortho points are now called measurement points (MPs)
+  instead of persistent scatterers, since each Ortho MP is a 100 m grid cell
+  averaged from ascending and descending Calibrated MPs. Affects the package
+  description, the encoder README and docstring, and the dataset card on
+  Hugging Face. No code or data changes.
+
 ## 1.0.1 - 2026-12-08
 
 ### Fixed

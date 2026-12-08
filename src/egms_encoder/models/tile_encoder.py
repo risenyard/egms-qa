@@ -1,6 +1,6 @@
 """EGMS tile encoder.
 
-Maps a variable-size tile of persistent-scatterer displacement histories to a
+Maps a variable-size tile of EGMS measurement-point displacement histories to a
 fixed set of per-point contextual features, trained self-supervised with masked
 reconstruction. Architecture:
 
