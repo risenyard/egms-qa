@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Li
     given-names: Senyang
-version: 1.0.0
-date-released: 2026-09-12
+version: 1.0.1
+date-released: 2026-12-08
 repository-code: https://github.com/risenyard/egms-qa
 url: https://huggingface.co/collections/risenyard/egms-qa
 license: MIT

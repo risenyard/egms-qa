@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "egms-qa"
-version = "1.0.0"
+version = "1.0.1"
 description = "EGMS-QA: natural-language question answering over persistent-scatterer displacement time series"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -28,7 +28,7 @@ tasks = [
 ]
 # Translator training / evaluation on host language models.
 translator = [
-  "transformers>=5.5.3,<6",
+  "transformers>=5.15,<6",
   "peft>=0.18.1,<1",
   "accelerate>=0.28",
   "bitsandbytes>=0.43",

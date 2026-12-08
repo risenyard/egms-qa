@@ -57,6 +57,13 @@ working GPU driver. Supported dependency ranges remain in
 versions, so it does not promise this exact combination or identical numerical
 results.
 
+The Qwen translator requires Transformers 5.15 or later. Earlier versions do not
+apply the attention mask in the linear-attention layers of Qwen3.5 when a single
+question is answered at a time, so withheld tile tokens are not ignored as they
+are during batched training. The corrected Qwen evaluation (see the
+[changelog](../CHANGELOG.md)) used Transformers 5.20.2, PEFT 0.21.3, and
+flash-linear-attention 0.6.1 with PyTorch 2.14.0.
+
 | Component | Verified version |
 |---|---|
 | Python | 3.10.21 |
