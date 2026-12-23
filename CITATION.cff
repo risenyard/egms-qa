@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: If you use EGMS-QA, please cite this software and the EGMS source product.
-title: "EGMS-QA: Natural-language question answering over European ground-motion time series"
+title: "EGMS-QA: Question answering over European Ground Motion Service measurement-point time series"
 type: software
 authors:
   - family-names: Li
     given-names: Senyang
-version: 1.0.1
-date-released: 2026-12-08
+version: 2.0.0
+date-released: 2026-12-23
 repository-code: https://github.com/risenyard/egms-qa
 url: https://huggingface.co/collections/risenyard/egms-qa
 license: MIT

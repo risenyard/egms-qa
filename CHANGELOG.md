@@ -3,15 +3,27 @@
 All notable changes to EGMS-QA are documented here. The project follows
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 2.0.0 - 2026-12-23
 
 ### Changed
 
+- Breaking: target columns in the reference tables, and `target_column` in the
+  QA records and label metadata, now follow the task names in the task
+  catalog, for example `B35_velocity_tail_quintile_class` instead of
+  `B35_worst_point_significance`. See the
+  [column rename table](docs/column-renames-v2.md). Values, task IDs,
+  questions, answers, encoder tokens, and model weights are unchanged. Data in
+  the 1.x layout remain available at Dataset revision `v1.0.1`.
+- Answer units, number formats, and percentage parsing are set per task ID
+  instead of being inferred from column names. Regenerated QA records and
+  re-scored test answers of all four translators are identical to 1.0.1.
+- Task families, groups, and tasks in the task catalog use the names of the
+  paper's task table.
 - Documentation: EGMS Ortho points are now called measurement points (MPs)
   instead of persistent scatterers, since each Ortho MP is a 100 m grid cell
   averaged from ascending and descending Calibrated MPs. Affects the package
-  description, the encoder README and docstring, and the dataset card on
-  Hugging Face. No code or data changes.
+  description and citation title, the READMEs, the encoder README and
+  docstring, and the Hugging Face cards.
 
 ## 1.0.1 - 2026-12-08
 
