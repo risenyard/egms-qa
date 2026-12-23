@@ -9,8 +9,8 @@
 [![Version](https://img.shields.io/badge/release-v1.0.1-green.svg)](CHANGELOG.md)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-EGMS--QA-yellow)](https://huggingface.co/collections/risenyard/egms-qa)
 
-EGMS-QA 支持基于欧洲地面运动服务（EGMS）位移时间序列的自然语言问答。
-Encoder 从每个 7 km 瓦片中提取点位表示，并池化为 65 个 token。
+EGMS-QA 支持基于欧洲地面运动服务（EGMS）测量点（MP）时间序列的自然语言问答。
+Encoder 从每个 7 km 瓦片中提取 MP 表示，并池化为 65 个 token。
 QA construction 定义监测任务、计算参考值，并生成问题与参考答案记录。
 Translator 通过投影器与 LoRA 适配宿主语言模型，使其根据冻结的瓦片表示回答问题。
 
@@ -42,8 +42,8 @@ Translator 通过投影器与 LoRA 适配宿主语言模型，使其根据冻结
 10,000 个重叠 7 km 瓦片。每个瓦片以 `[N,294]` 数组存储位移历史，固定瓦片级
 划分为 8,000 个训练瓦片、1,000 个验证瓦片和 1,000 个测试瓦片。
 
-QA construction 定义 78 个任务，覆盖观测质量、运动特征、空间组织、时间动态、
-表示属性和拒答边界。参考值表与标签提供生成问答记录所需的目标值。
+QA construction 定义 78 个任务，覆盖数据质量，速度、加速度与季节性，运动的空间格局，
+时间行为，encoder 表示属性，以及不支持的问题。参考值表与标签提供生成问答记录所需的目标值。
 
 发布数据集包含源瓦片、预计算 encoder tokens、参考值表、标签和 QA split，
 支持三个模块的直接使用与复现。

@@ -10,8 +10,8 @@
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-EGMS--QA-yellow)](https://huggingface.co/collections/risenyard/egms-qa)
 
 EGMS-QA supports natural-language question answering over European Ground
-Motion Service (EGMS) displacement time series. The encoder extracts point
-representations from each 7 km tile and pools them into 65 tokens. QA
+Motion Service (EGMS) measurement-point (MP) time series. The encoder extracts
+MP representations from each 7 km tile and pools them into 65 tokens. QA
 construction defines monitoring tasks, derives their reference values, and
 renders question–answer records. The translator adapts a host language model
 with a projector and LoRA to answer questions from the frozen tile
@@ -47,9 +47,9 @@ Ortho Vertical product for 2019–2023. Each tile stores displacement histories
 as `[N,294]` arrays. The fixed tile-level split contains 8,000 training,
 1,000 validation, and 1,000 test tiles.
 
-QA construction defines 78 tasks across observation quality, motion,
-spatial organization, temporal dynamics, representation properties, and
-refusal boundaries. Reference tables and labels provide the targets used to
+QA construction defines 78 tasks across data quality; velocity, acceleration,
+and seasonality; spatial pattern of motion; temporal behavior; encoder
+representation properties; and unsupported questions. Reference tables and labels provide the targets used to
 render the question–answer records.
 
 The published Dataset includes the source tiles, precomputed encoder tokens,
