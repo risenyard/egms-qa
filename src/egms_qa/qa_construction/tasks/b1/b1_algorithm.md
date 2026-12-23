@@ -1,4 +1,4 @@
-# B1: Subsidence signal
+# B1: Mean subsidence versus RMSE
 
 ## Task overview
 
@@ -6,8 +6,8 @@ B1 checks whether mean downward motion in a tile is large relative to its report
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| B11 | Numeric score | Mean downward velocity divided by median point RMSE. Larger positive values indicate stronger subsidence relative to this noise measure. |
-| B12 | Yes/no classification | Reports clear subsidence when B11 is at least 1; otherwise reports no clear subsidence. |
+| B11 Mean-subsidence-to-RMSE ratio | Numeric score | Mean downward velocity divided by median point RMSE. Larger positive values indicate stronger subsidence relative to this noise measure. |
+| B12 Mean subsidence above the median RMSE | Yes/no classification | Reports clear subsidence when B11 is at least 1; otherwise reports no clear subsidence. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/b1/b1_final_table.csv) · [Implementation](b1_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

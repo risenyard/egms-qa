@@ -1,4 +1,4 @@
-# S1: Representation anchors
+# S1: Representation clusters
 
 ## Task overview
 
@@ -6,11 +6,11 @@ S1 compares each tile’s encoder summary vector with six reference anchors lear
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| S11 | Profile assignment | Names the nearest training-derived reference anchor: a representative tile vector from a dense cluster. |
-| S12 | Numeric distance | Cosine distance to the anchor assigned by S11. Smaller values mean closer resemblance. |
-| S13 | Numeric margin | Second-nearest anchor distance minus S12. Larger values mean a clearer preference for the assigned anchor. |
-| S14 | Classification | Combines S12 distance and S13 margin into strong, weak/transition, or far/ambiguous anchor support. |
-| S15 | Profile description | Provides the fixed text description of the S11 anchor profile; it is not a separate measurement. |
+| S11 Nearest representation cluster | Profile assignment | Names the nearest training-derived reference anchor: a representative tile vector from a dense cluster. |
+| S12 Distance to the nearest representation cluster | Numeric distance | Cosine distance to the anchor assigned by S11. Smaller values mean closer resemblance. |
+| S13 Assignment margin | Numeric margin | Second-nearest anchor distance minus S12. Larger values mean a clearer preference for the assigned anchor. |
+| S14 Assignment clarity | Classification | Combines S12 distance and S13 margin into strong, weak/transition, or far/ambiguous anchor support. |
+| S15 Description of the representation cluster | Profile description | Provides the fixed text description of the S11 anchor profile; it is not a separate measurement. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/s1/s1_final_table.csv) · [Implementation](s1_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

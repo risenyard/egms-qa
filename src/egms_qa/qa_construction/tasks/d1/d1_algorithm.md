@@ -1,4 +1,4 @@
-# D1: Temporal trend geometry
+# D1: Trend shape
 
 ## Task overview
 
@@ -6,10 +6,10 @@ D1 describes the shape of a tile’s displacement history. At each observation t
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| D11 | Classification | Combines D12 curvature and D13 changepoint strength into linear, curved, stage-change, or complex trend shape. |
-| D12 | Numeric score | Measures how much a curved trend improves on a linear fit, accounting for the size of the curvature. |
-| D13 | Numeric score | Measures how much a change in slope improves on a linear fit, accounting for the size of that change. |
-| D14 | Numeric time (year) | Reports the D13 breakpoint time as a fractional year, only when D13 meets the strong-change criterion. |
+| D11 Long-term trend shape | Classification | Combines D12 curvature and D13 changepoint strength into linear, curved, stage-change, or complex trend shape. |
+| D12 Quadratic-trend strength | Numeric score | Measures how much a curved trend improves on a linear fit, accounting for the size of the curvature. |
+| D13 Breakpoint strength | Numeric score | Measures how much a change in slope improves on a linear fit, accounting for the size of that change. |
+| D14 Breakpoint time | Numeric time (year) | Reports the D13 breakpoint time as a fractional year, only when D13 meets the strong-change criterion. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/d1/d1_final_table.csv) · [Implementation](d1_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

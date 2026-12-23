@@ -1,4 +1,4 @@
-# B6: Monitoring trigger
+# B6: Extreme-motion flag
 
 ## Task overview
 
@@ -6,7 +6,7 @@ B6 combines two existing classifications: [B36 velocity typicality](../b3/b3_alg
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| B61 | Yes/no classification | Triggers monitoring when either the velocity or acceleration reference class is extreme. |
+| B61 Extreme velocity or acceleration flag | Yes/no classification | Triggers monitoring when either the velocity or acceleration reference class is extreme. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/b6/b6_final_table.csv) · [Implementation](b6_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

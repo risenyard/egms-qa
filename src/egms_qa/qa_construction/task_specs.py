@@ -5,7 +5,7 @@ from typing import Any
 
 
 TASK_SPECS: list[dict[str, Any]] = [
-    # A. Observation gate
+    # A. Data quality
     dict(id="A11", source_family="a1", target_column="A11_sensitivity_of_summary_token_to_mp_subsampling", label_type="numeric", name="global representation drift"),
     dict(id="A12", source_family="a1", target_column="A12_sensitivity_class", label_type="categorical", name="representation stability class"),
     dict(id="A21", source_family="a2", target_column="A21_masked_reconstruction_error", label_type="numeric", name="masked reconstruction loss"),
@@ -16,7 +16,7 @@ TASK_SPECS: list[dict[str, Any]] = [
     dict(id="A42", source_family="a4", target_column="A42_rmse_class", label_type="categorical", name="measurement noise class"),
     dict(id="A51", source_family="a5", target_column="A51_data_usability", label_type="categorical", name="monitoring usability gate"),
     dict(id="A52", source_family="a5", target_column="A52_reason_for_usability_class", label_type="categorical", name="monitoring usability reason"),
-    # B. Motion vital signs
+    # B. Velocity, acceleration, and seasonality
     dict(id="B11", source_family="b1", target_column="B11_mean_subsidence_to_rmse_ratio", label_type="numeric", name="average subsidence SNR"),
     dict(id="B12", source_family="b1", target_column="B12_mean_subsidence_above_median_rmse", label_type="categorical", name="clear average subsidence signal"),
     dict(id="B21", source_family="b2", target_column="B21_mean_vertical_velocity_mm_yr", label_type="numeric", name="mean velocity"),
@@ -31,7 +31,7 @@ TASK_SPECS: list[dict[str, Any]] = [
     dict(id="B42", source_family="b4", target_column="B42_acceleration_tail_z_score_class", label_type="categorical", name="European acceleration typicality"),
     dict(id="B51", source_family="b5", target_column="B51_90th_percentile_of_mp_seasonal_amplitude_mm", label_type="numeric", name="seasonality strength"),
     dict(id="B61", source_family="b6", target_column="B61_extreme_velocity_or_acceleration_flag", label_type="categorical", name="monitoring trigger"),
-    # C. Spatial organization
+    # C. Spatial pattern of motion
     dict(id="C11", source_family="c1", target_column="C11_fraction_of_moving_mps", label_type="numeric", name="noise-aware moving point fraction"),
     dict(id="C12", source_family="c1", target_column="C12_moving_mp_extent_class", label_type="categorical", name="motion extent class"),
     dict(id="C13", source_family="c1", target_column="C13_cell_with_largest_mean_absolute_velocity", label_type="categorical", name="strongest motion bin location"),
@@ -44,7 +44,7 @@ TASK_SPECS: list[dict[str, Any]] = [
     dict(id="C42", source_family="c4", target_column="C42_high_velocity_cell_extent_class", label_type="categorical", name="fast-tail extent class"),
     dict(id="C51", source_family="c5", target_column="C51_combined_extreme_motion_and_differential_velocity_level", label_type="categorical", name="monitoring priority"),
     dict(id="C52", source_family="c5", target_column="C52_high_local_velocity_under_low_mean_subsidence", label_type="categorical", name="hidden local risk"),
-    # D. Temporal dynamics
+    # D. Temporal behavior
     dict(id="D11", source_family="d1", target_column="D11_long_term_trend_shape", label_type="categorical", name="long-term trend shape"),
     dict(id="D12", source_family="d1", target_column="D12_quadratic_trend_strength", label_type="numeric", name="geometry curvature strength"),
     dict(id="D13", source_family="d1", target_column="D13_breakpoint_strength", label_type="numeric", name="geometry changepoint strength"),
@@ -60,7 +60,7 @@ TASK_SPECS: list[dict[str, Any]] = [
     dict(id="D35", source_family="d3", target_column="D35_cell_with_largest_mean_absolute_acceleration", label_type="categorical", name="intensification hotspot location"),
     dict(id="D41", source_family="d4", target_column="D41_dominant_temporal_component", label_type="categorical", name="temporal dominant process"),
     dict(id="D42", source_family="d4", target_column="D42_temporal_behavior_class", label_type="categorical", name="temporal evolution archetype"),
-    # S. Encoder representation understanding
+    # S. Encoder representation properties
     dict(id="S11", source_family="s1", target_column="S11_nearest_representation_cluster", label_type="categorical", name="reference anchor profile", construct=True),
     dict(id="S12", source_family="s1", target_column="S12_distance_to_nearest_representation_cluster", label_type="numeric", name="nearest reference anchor distance", construct=True),
     dict(id="S13", source_family="s1", target_column="S13_assignment_margin", label_type="numeric", name="reference anchor margin", construct=True),

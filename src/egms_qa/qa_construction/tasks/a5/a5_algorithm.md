@@ -1,4 +1,4 @@
-# A5: Monitoring usability
+# A5: Data usability
 
 ## Task overview
 
@@ -6,8 +6,8 @@ A5 combines four quality checks into a tile usability decision and its reason. I
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| A51 | Combined classification | Combines four input quality classes: representation stability, reconstruction reliability, spatial coverage, and measurement noise. |
-| A52 | Reason category | Explains the A51 decision by naming the quality issue, multiple issues, or stable inputs. |
+| A51 Data usability | Combined classification | Combines four input quality classes: representation stability, reconstruction reliability, spatial coverage, and measurement noise. |
+| A52 Reason for the usability class | Reason category | Explains the A51 decision by naming the quality issue, multiple issues, or stable inputs. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/a5/a5_final_table.csv) · [Implementation](a5_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

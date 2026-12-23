@@ -1,4 +1,4 @@
-# S4: Local representation structure
+# S4: Token variability
 
 ## Task overview
 
@@ -6,9 +6,9 @@ S4 measures variation among the encoder vectors for a tile’s 8×8 spatial cell
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| S41 | Numeric score | Variation among spatial-cell vectors divided by their overall magnitude. Larger values mean stronger local differences in the representation. |
-| S42 | Classification | Converts S41 into four local-structure levels using training-split percentiles. |
-| S43 | Numeric score | Gini inequality of cell-vector deviations from their mean. Complements S41 by showing whether variation is concentrated in a few cells. |
+| S41 Variability of cell tokens within the tile | Numeric score | Variation among spatial-cell vectors divided by their overall magnitude. Larger values mean stronger local differences in the representation. |
+| S42 Token-variability class | Classification | Converts S41 into four local-structure levels using training-split percentiles. |
+| S43 Concentration of token variability | Numeric score | Gini inequality of cell-vector deviations from their mean. Complements S41 by showing whether variation is concentrated in a few cells. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/s4/s4_final_table.csv) · [Implementation](s4_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

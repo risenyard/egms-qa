@@ -1,4 +1,4 @@
-# C3: Deformation fronts
+# C3: Differential velocity
 
 ## Task overview
 
@@ -6,9 +6,9 @@ C3 looks for sharp changes in mean vertical velocity between neighboring cells i
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| C31 | Numeric value (mm/yr) | 90th percentile of velocity differences between neighboring cells: typical strong spatial contrast. |
-| C32 | Grid-pair location | Locates the largest neighboring-cell contrast among the pairs used for C31. |
-| C33 | Classification | Converts C31 into four front-strength levels using training-split percentiles. |
+| C31 Differential velocity between adjacent cells | Numeric value (mm/yr) | 90th percentile of velocity differences between neighboring cells: typical strong spatial contrast. |
+| C32 Location of the largest differential velocity | Grid-pair location | Locates the largest neighboring-cell contrast among the pairs used for C31. |
+| C33 Differential-velocity class | Classification | Converts C31 into four front-strength levels using training-split percentiles. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/c3/c3_final_table.csv) · [Implementation](c3_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

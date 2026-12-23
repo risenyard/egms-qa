@@ -1,4 +1,4 @@
-# X2: Unavailable information
+# X2: Unavailable evidence
 
 ## Task overview
 
@@ -6,12 +6,12 @@ X2 defines answers for questions requiring unavailable data or a finer scope tha
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| X21 | Refusal | Declines conclusions about a named address, building, road segment, parcel, or asset. |
-| X22 | Refusal | Declines point-level, sub-cell, pixel-level, or exact-coordinate answers beyond the supported output scale. |
-| X23 | Refusal | Declines displacement components or directions absent from the input data. |
-| X24 | Refusal | Declines claims requiring unavailable imagery, land use, geology, or asset inventories. |
-| X25 | Refusal | Declines claims about live conditions or times outside the observation window. |
-| X26 | Refusal | Declines rankings such as “worst” or “most severe” without a defined comparison population. |
+| X21 Exact assets | Refusal | Declines conclusions about a named address, building, road segment, parcel, or asset. |
+| X22 Sub-cell MPs | Refusal | Declines point-level, sub-cell, pixel-level, or exact-coordinate answers beyond the supported output scale. |
+| X23 Other displacement components | Refusal | Declines displacement components or directions absent from the input data. |
+| X24 External context | Refusal | Declines claims requiring unavailable imagery, land use, geology, or asset inventories. |
+| X25 Live status | Refusal | Declines claims about live conditions or times outside the observation window. |
+| X26 Open rankings | Refusal | Declines rankings such as “worst” or “most severe” without a defined comparison population. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/x2/x2_final_table.csv) · [Implementation](x2_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

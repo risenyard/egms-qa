@@ -1,4 +1,4 @@
-# D2: Seasonal phase
+# D2: Seasonal cycle
 
 ## Task overview
 
@@ -6,10 +6,10 @@ D2 describes when annual displacement cycles peak, how closely the point peak ti
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| D21 | Classification | Names the season of the shared annual peak when seasonal strength and D22 coherence pass their gates; otherwise reports no clear peak. |
-| D22 | Numeric score | Measures agreement among point annual phases, from 0 to 1. Also supplies the coherence gate for D21. |
-| D23 | Numeric value (days) | Measures the spread of annual peak timing using the same point phases as D21 and D22, with low-amplitude points filtered. |
-| D24 | Numeric value (mm) | Median change in annual amplitude from the early half to the late half of the observation window; positive means stronger seasonality. |
+| D21 Season of the annual maximum | Classification | Names the season of the shared annual peak when seasonal strength and D22 coherence pass their gates; otherwise reports no clear peak. |
+| D22 Seasonal phase agreement | Numeric score | Measures agreement among point annual phases, from 0 to 1. Also supplies the coherence gate for D21. |
+| D23 Spread of seasonal peak timing | Numeric value (days) | Measures the spread of annual peak timing using the same point phases as D21 and D22, with low-amplitude points filtered. |
+| D24 Change in seasonal amplitude | Numeric value (mm) | Median change in annual amplitude from the early half to the late half of the observation window; positive means stronger seasonality. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/d2/d2_final_table.csv) · [Implementation](d2_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

@@ -1,4 +1,4 @@
-# D3: Motion intensification
+# D3: Acceleration or deceleration
 
 ## Task overview
 
@@ -6,11 +6,11 @@ D3 describes whether motion is speeding up or slowing down across the observatio
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| D31 | Numeric value (mm/yr²) | Median acceleration signed by each point's motion direction. Positive means intensifying motion; negative means weakening. |
-| D32 | Numeric fraction | Share of valid moving points whose intensification sign agrees with D31. |
-| D33 | Numeric value (mm/yr²) | 90th minus 10th percentile of the point intensification values used for D31: their spread across the tile. |
-| D34 | Numeric value (mm/yr²) | Largest cell mean absolute intensification, using the same valid moving points as D31. |
-| D35 | Grid location | Identifies the cell that supplies the D34 hotspot strength. |
+| D31 Median acceleration along the motion direction | Numeric value (mm/yr²) | Median acceleration signed by each point's motion direction. Positive means intensifying motion; negative means weakening. |
+| D32 Acceleration-sign agreement | Numeric fraction | Share of valid moving points whose intensification sign agrees with D31. |
+| D33 Spread of acceleration along the motion direction | Numeric value (mm/yr²) | 90th minus 10th percentile of the point intensification values used for D31: their spread across the tile. |
+| D34 Largest cell mean of absolute acceleration | Numeric value (mm/yr²) | Largest cell mean absolute intensification, using the same valid moving points as D31. |
+| D35 Cell with the largest mean absolute acceleration | Grid location | Identifies the cell that supplies the D34 hotspot strength. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/d3/d3_final_table.csv) · [Implementation](d3_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

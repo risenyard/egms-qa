@@ -1,4 +1,4 @@
-# A2: Masked reconstruction reliability
+# A2: Reconstruction error
 
 ## Task overview
 
@@ -6,8 +6,8 @@ A2 checks how well the encoder reconstructs a time interval hidden at every obse
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| A21 | Numeric error | Mean squared error when reconstructing a hidden time interval. Smaller values mean better reconstruction; values use normalized displacement. |
-| A22 | Classification | Groups A21 into four reconstruction-reliability levels using training-split percentiles. |
+| A21 Masked-reconstruction error | Numeric error | Mean squared error when reconstructing a hidden time interval. Smaller values mean better reconstruction; values use normalized displacement. |
+| A22 Reconstruction reliability class | Classification | Groups A21 into four reconstruction-reliability levels using training-split percentiles. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/a2/a2_final_table.csv) · [Implementation](a2_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

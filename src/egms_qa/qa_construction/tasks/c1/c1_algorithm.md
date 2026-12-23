@@ -1,4 +1,4 @@
-# C1: Motion extent and location
+# C1: Moving MPs
 
 ## Task overview
 
@@ -6,9 +6,9 @@ C1 describes how many observation points in a tile show motion above the task’
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| C11 | Numeric fraction | Share of points whose absolute velocity is at least their reported RMSE, using the task's motion-to-noise rule. |
-| C12 | Classification | Converts C11 into four moving-point extent levels using training-split percentiles. |
-| C13 | Grid location | Identifies the cell with the largest mean absolute velocity. Complements C11 with a location, using all eligible cells. |
+| C11 Fraction of moving MPs | Numeric fraction | Share of points whose absolute velocity is at least their reported RMSE, using the task's motion-to-noise rule. |
+| C12 Moving-MP extent class | Classification | Converts C11 into four moving-point extent levels using training-split percentiles. |
+| C13 Cell with the largest mean absolute velocity | Grid location | Identifies the cell with the largest mean absolute velocity. Complements C11 with a location, using all eligible cells. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/c1/c1_final_table.csv) · [Implementation](c1_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

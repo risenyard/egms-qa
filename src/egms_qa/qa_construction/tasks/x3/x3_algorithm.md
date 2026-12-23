@@ -1,4 +1,4 @@
-# X3: Representation boundary
+# X3: Representation misuse
 
 ## Task overview
 
@@ -6,9 +6,9 @@ X3 defines answers for unsupported interpretations of encoder vectors. These vec
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| X31 | Refusal | Declines treating a representation profile or rarity score as a physical or engineering truth label. |
-| X32 | Refusal | Declines treating similarity in the representation as proof of a real-world cause. |
-| X33 | Refusal | Declines assigning a certain meaning to a vector dimension or model mechanism without attribution evidence. |
+| X31 Representation as ground truth | Refusal | Declines treating a representation profile or rarity score as a physical or engineering truth label. |
+| X32 Representation as causal evidence | Refusal | Declines treating similarity in the representation as proof of a real-world cause. |
+| X33 Mechanism certainty | Refusal | Declines assigning a certain meaning to a vector dimension or model mechanism without attribution evidence. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/x3/x3_final_table.csv) · [Implementation](x3_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

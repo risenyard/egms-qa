@@ -1,4 +1,4 @@
-# B3: Velocity tails and direction
+# B3: Velocity percentiles and classes
 
 ## Task overview
 
@@ -6,12 +6,12 @@ B3 describes the slow and fast ends of the point-velocity distribution in a tile
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| B31 | Numeric value (mm/yr) | 10th percentile of point velocity: the lower, more downward-moving tail. |
-| B32 | Numeric value (mm/yr) | 90th percentile of point velocity: the upper, more upward-moving tail. |
-| B33 | Numeric value (mm/yr) | 90th percentile of absolute point velocity: fast-motion magnitude regardless of direction. |
-| B34 | Classification | Uses B31 and B32 to label uplift when the upper tail exceeds the lower tail's magnitude; otherwise labels non-uplift. |
-| B35 | Classification | Converts B33 into five motion-strength levels using fixed velocity cutoffs. |
-| B36 | Classification | Places B33 in five levels relative to the European candidate-pool distribution. |
+| B31 10th percentile of MP velocity | Numeric value (mm/yr) | 10th percentile of point velocity: the lower, more downward-moving tail. |
+| B32 90th percentile of MP velocity | Numeric value (mm/yr) | 90th percentile of point velocity: the upper, more upward-moving tail. |
+| B33 90th percentile of absolute MP velocity | Numeric value (mm/yr) | 90th percentile of absolute point velocity: fast-motion magnitude regardless of direction. |
+| B34 Direction of the larger velocity tail | Classification | Uses B31 and B32 to label uplift when the upper tail exceeds the lower tail's magnitude; otherwise labels non-uplift. |
+| B35 Velocity-tail quintile class | Classification | Converts B33 into five motion-strength levels using fixed velocity cutoffs. |
+| B36 Velocity-tail z-score class | Classification | Places B33 in five levels relative to the European candidate-pool distribution. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/b3/b3_final_table.csv) · [Implementation](b3_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

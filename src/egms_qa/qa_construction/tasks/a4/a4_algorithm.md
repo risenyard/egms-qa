@@ -1,4 +1,4 @@
-# A4: Measurement noise
+# A4: MP RMSE
 
 ## Task overview
 
@@ -6,8 +6,8 @@ A4 summarizes typical measurement noise in a tile, a spatial collection of EGMS 
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| A41 | Numeric value (mm) | Median point measurement error, expressed as root mean squared error (RMSE). |
-| A42 | Classification | Converts A41 into four noise levels using fixed millimeter thresholds. |
+| A41 Median MP RMSE | Numeric value (mm) | Median point measurement error, expressed as root mean squared error (RMSE). |
+| A42 RMSE class | Classification | Converts A41 into four noise levels using fixed millimeter thresholds. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/a4/a4_final_table.csv) · [Implementation](a4_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

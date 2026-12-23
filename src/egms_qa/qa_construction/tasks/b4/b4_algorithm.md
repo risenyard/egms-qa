@@ -1,4 +1,4 @@
-# B4: Acceleration strength
+# B4: Acceleration
 
 ## Task overview
 
@@ -6,8 +6,8 @@ B4 summarizes strong acceleration across the observation points in a tile. Accel
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| B41 | Numeric value (mm/yr²) | 90th percentile of absolute point acceleration: the stronger end of changes in velocity. |
-| B42 | Classification | Places B41 in five levels relative to the European candidate-pool distribution. |
+| B41 90th percentile of absolute MP acceleration | Numeric value (mm/yr²) | 90th percentile of absolute point acceleration: the stronger end of changes in velocity. |
+| B42 Acceleration-tail z-score class | Classification | Places B41 in five levels relative to the European candidate-pool distribution. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/b4/b4_final_table.csv) · [Implementation](b4_compute.py) · [Run the task system](../README.md#run-the-task-system)
 

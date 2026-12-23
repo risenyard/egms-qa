@@ -1,4 +1,4 @@
-# S3: Representation–monitoring consistency
+# S3: Rarity gap
 
 ## Task overview
 
@@ -6,9 +6,9 @@ S3 compares two kinds of rarity: isolation of the encoder representation and unu
 
 | Task | Type | Output and relationship |
 |---|---|---|
-| S31 | Numeric rank gap | Representation-rarity rank minus monitoring-rarity rank. Positive values mean greater rarity on the representation side. |
-| S32 | Classification | Converts S31 into aligned, monitoring-excess, or encoder-excess levels using the training mean and standard deviation. |
-| S33 | Explanation category | Names the strongest monitoring dimension used in S31: quality, motion, spatial, or temporal. |
+| S31 Gap between representation and monitoring rarity | Numeric rank gap | Representation-rarity rank minus monitoring-rarity rank. Positive values mean greater rarity on the representation side. |
+| S32 Rarity-gap class | Classification | Converts S31 into aligned, monitoring-excess, or encoder-excess levels using the training mean and standard deviation. |
+| S33 Most unusual monitoring group | Explanation category | Names the strongest monitoring dimension used in S31: quality, motion, spatial, or temporal. |
 
 [Task index](../README.md) · [Published table](https://huggingface.co/datasets/risenyard/egms-qa-dataset/blob/main/artifacts/reference_tables/s3/s3_final_table.csv) · [Implementation](s3_compute.py) · [Run the task system](../README.md#run-the-task-system)
 
