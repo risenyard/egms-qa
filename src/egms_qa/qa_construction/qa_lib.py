@@ -25,6 +25,7 @@ from egms_qa.paths import (
     TASKS_DIR as DEFAULT_TASKS_DIR,
     QA_AUDIT as DEFAULT_QA_AUDIT,
 )
+from egms_qa.qa_construction.task_specs import NUMBER_FORMATS, NUMERIC_UNITS
 
 N_PHRASES = 20
 MISSING_VALUE = "__not_available__"
@@ -822,36 +823,17 @@ def _is_missing(value: Any) -> bool:
 
 
 def infer_unit(task: TaskRecord) -> str:
-    t = task.target_column.lower()
-    if "fraction" in t or "coherence" in t or "probability" in t or "score" in t:
-        return ""
-    if "distance" in t or "margin" in t or "gap_p" in t:
-        return ""
-    if "mm_yr2" in t or "yr2" in t or "acc_abs" in t or "acceleration" in t or "intensification" in t:
-        return "mm/yr^2"
-    if "mm_yr" in t or "velocity" in t:
-        return "mm/yr"
-    if t.endswith("_mm") or "_mm_" in t or "amplitude_change_mm" in t or "seasonality" in t:
-        return "mm"
-    if "days" in t:
-        return "days"
-    if "year" in t:
-        return "year"
-    if "mse_z" in t:
-        return "z^2"
-    return ""
+    return NUMERIC_UNITS.get(task.task_id, "")
 
 
 def format_number(value: Any, task: TaskRecord) -> str:
     v = float(value)
-    t = task.target_column.lower()
-    if "year" in t:
+    kind = NUMBER_FORMATS.get(task.task_id, "auto")
+    if kind == "year":
         return f"{v:.2f}"
-    if "angular_drift" in t:
+    if kind == "angular":
         return f"{v:.5f}"
-    if "fraction" in t or "coherence" in t or "probability" in t or "score" in t:
-        return f"{v:.3f}"
-    if "distance" in t or "margin" in t or "gap_p" in t:
+    if kind == "fixed3":
         return f"{v:.3f}"
     if abs(v) < 1:
         return f"{v:.3f}"

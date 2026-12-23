@@ -75,3 +75,39 @@ TASK_SPECS: list[dict[str, Any]] = [
     dict(id="S42", source_family="s4", target_column="S42_encoder_perceived_local_structure_class", label_type="categorical", name="encoder-perceived local structure class", construct=True),
     dict(id="S43", source_family="s4", target_column="S43_encoder_perceived_local_structure_concentration", label_type="numeric", name="encoder-perceived local structure concentration", construct=True),
 ]
+
+
+# Answer rendering and parsing rules for numeric tasks, keyed by task ID so
+# that they do not depend on target-column names.
+NUMERIC_UNITS: dict[str, str] = {
+    "A21": "z^2", "A41": "mm",
+    "B21": "mm/yr", "B31": "mm/yr", "B32": "mm/yr", "B33": "mm/yr", "B41": "mm/yr^2", "B51": "mm",
+    "C31": "mm/yr",
+    "D14": "year", "D23": "days", "D24": "mm", "D31": "mm/yr^2", "D33": "mm/yr^2", "D34": "mm/yr^2",
+}
+# "year": two decimals; "angular": five decimals; "fixed3": three decimals;
+# tasks not listed use magnitude-dependent precision.
+NUMBER_FORMATS: dict[str, str] = {
+    "A11": "angular", "D14": "year",
+    "A31": "fixed3", "C11": "fixed3", "C21": "fixed3", "C41": "fixed3", "D22": "fixed3", "D32": "fixed3",
+    "S12": "fixed3", "S13": "fixed3", "S21": "fixed3", "S31": "fixed3",
+}
+# Values in [0, 1] that answers may state as percentages.
+FRACTION_TASKS: frozenset[str] = frozenset({"A31", "C11", "C41", "D22", "D32"})
+# Names of the X refusal tasks as recorded in the label metadata.
+X_TASK_NAMES: dict[str, str] = {
+    "X11": "causal attribution refusal",
+    "X12": "future forecast refusal",
+    "X13": "building safety refusal",
+    "X14": "economic loss refusal",
+    "X15": "intervention recommendation refusal",
+    "X21": "exact asset refusal",
+    "X22": "point subcell exact refusal",
+    "X23": "unsupported displacement component refusal",
+    "X24": "external context refusal",
+    "X25": "live status refusal",
+    "X26": "unsupported ranking superlative refusal",
+    "X31": "representation as ground truth refusal",
+    "X32": "representation causality refusal",
+    "X33": "model mechanism certainty refusal",
+}

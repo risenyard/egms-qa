@@ -19,7 +19,7 @@ from egms_qa.paths import (
     TASKS_DIR as DEFAULT_TASKS_DIR,
 )
 
-from egms_qa.qa_construction.task_specs import TASK_SPECS
+from egms_qa.qa_construction.task_specs import TASK_SPECS, X_TASK_NAMES
 from egms_qa.qa_construction.tables import align_family_to_base, read_family
 
 DEFAULT_OUT = OUTPUTS_DIR / "labels-generated"
@@ -82,9 +82,7 @@ def collect_x_tasks(root: Path) -> list[dict[str, Any]]:
         for row in df.itertuples(index=False):
             task_id = str(getattr(row, "task_id"))
             target_column = str(getattr(row, "target_column"))
-            name = target_column
-            if target_column.startswith(task_id + "_"):
-                name = target_column[len(task_id) + 1 :].replace("_", " ")
+            name = X_TASK_NAMES.get(task_id, target_column)
             tasks.append({
                 "id": task_id,
                 "family": "X",

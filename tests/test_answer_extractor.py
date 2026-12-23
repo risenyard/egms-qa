@@ -35,7 +35,7 @@ def test_categorical_contraction_maps_to_canonical_label() -> None:
 def test_spoken_decimal_uses_the_task_unit_to_ignore_other_numbers() -> None:
     result = extract_answer(
         "The mean velocity is minus one point four millimetres per year, based on 64 observations.",
-        task("B21", "numeric", "mean_velocity_mm_yr"),
+        task("B21", "numeric"),
     )
     assert result.status == PARSED
     assert result.value == -1.4
@@ -44,7 +44,7 @@ def test_spoken_decimal_uses_the_task_unit_to_ignore_other_numbers() -> None:
 def test_numeric_task_rejects_unrelated_number_without_expected_unit() -> None:
     result = extract_answer(
         "Those quantities require at least three observations across the area.",
-        task("A21", "numeric", "masked_global_mse_z"),
+        task("A21", "numeric"),
     )
     assert result.status == UNPARSED
     assert result.value is None
@@ -53,7 +53,7 @@ def test_numeric_task_rejects_unrelated_number_without_expected_unit() -> None:
 def test_dimensionless_fraction_takes_precedence_over_acceleration_keyword() -> None:
     result = extract_answer(
         "The fraction of spatial bins supporting the acceleration signal is 0.622.",
-        task("D32", "numeric", "acceleration_support_fraction"),
+        task("D32", "numeric"),
     )
     assert result.status == PARSED
     assert result.value == 0.622
@@ -62,7 +62,7 @@ def test_dimensionless_fraction_takes_precedence_over_acceleration_keyword() -> 
 def test_percent_is_normalized_for_fraction_task() -> None:
     result = extract_answer(
         "About 43 percent of observed points move beyond their noise level.",
-        task("C11", "numeric", "moving_fraction"),
+        task("C11", "numeric"),
     )
     assert result.status == PARSED
     assert result.value == 0.43
@@ -71,7 +71,7 @@ def test_percent_is_normalized_for_fraction_task() -> None:
 def test_s12_dimensionless_distance_uses_explicit_decimal_literal() -> None:
     result = extract_answer(
         "The nearest reference profile has a distance of 0.500 million units.",
-        task("S12", "numeric", "S12_reference_anchor_distance"),
+        task("S12", "numeric"),
     )
     assert result.status == PARSED
     assert result.value == 0.5
@@ -80,7 +80,7 @@ def test_s12_dimensionless_distance_uses_explicit_decimal_literal() -> None:
 def test_s12_magnitude_phrase_without_numeric_literal_is_unparsed() -> None:
     result = extract_answer(
         "The signed perl million foot squared foot squared.",
-        task("S12", "numeric", "S12_reference_anchor_distance"),
+        task("S12", "numeric"),
     )
     assert result.status == UNPARSED
     assert result.value is None
@@ -89,7 +89,7 @@ def test_s12_magnitude_phrase_without_numeric_literal_is_unparsed() -> None:
 def test_dimensionless_task_rejects_physical_unit() -> None:
     result = extract_answer(
         "The seasonal phase has 77.7 days.",
-        task("D22", "numeric", "seasonal_phase_coherence"),
+        task("D22", "numeric"),
     )
     assert result.status == UNPARSED
     assert result.value is None
@@ -98,7 +98,7 @@ def test_dimensionless_task_rejects_physical_unit() -> None:
 def test_fraction_task_rejects_value_outside_unit_interval() -> None:
     result = extract_answer(
         "Fast local motion appears in 29 spatial bins.",
-        task("C41", "numeric", "fast_motion_bin_fraction"),
+        task("C41", "numeric"),
     )
     assert result.status == UNPARSED
     assert result.value is None
@@ -107,7 +107,7 @@ def test_fraction_task_rejects_value_outside_unit_interval() -> None:
 def test_numeric_range_is_not_read_as_its_midpoint() -> None:
     result = extract_answer(
         "Fast local motion does not appear in 0-100-000-000.",
-        task("C41", "numeric", "fast_motion_bin_fraction"),
+        task("C41", "numeric"),
     )
     assert result.status == UNPARSED
     assert result.value is None
@@ -116,7 +116,7 @@ def test_numeric_range_is_not_read_as_its_midpoint() -> None:
 def test_multiple_plausible_values_are_ambiguous() -> None:
     result = extract_answer(
         "The spatial concentration score is either 0.4 or 0.5.",
-        task("C21", "numeric", "concentration_score"),
+        task("C21", "numeric"),
     )
     assert result.status == AMBIGUOUS
     assert result.value is None
@@ -141,7 +141,7 @@ def test_independent_class_aliases_are_ambiguous() -> None:
 
 
 def test_numeric_correctness_uses_renderer_precision() -> None:
-    numeric_task = task("B21", "numeric", "mean_velocity_mm_yr")
+    numeric_task = task("B21", "numeric")
     row = {
         "answer_type": "numeric",
         "answer_value": -1.416,
@@ -152,7 +152,7 @@ def test_numeric_correctness_uses_renderer_precision() -> None:
 
 
 def test_missing_outcome_is_scored_before_numeric_conversion() -> None:
-    numeric_task = task("D14", "numeric", "change_point_year")
+    numeric_task = task("D14", "numeric")
     row = {
         "answer_type": "missing",
         "answer_value": MISSING_VALUE,
@@ -163,7 +163,7 @@ def test_missing_outcome_is_scored_before_numeric_conversion() -> None:
 
 
 def test_missing_prediction_for_numeric_target_is_an_error_not_a_crash() -> None:
-    numeric_task = task("D14", "numeric", "change_point_year")
+    numeric_task = task("D14", "numeric")
     row = {
         "answer_type": "numeric",
         "answer_value": 2018.0,
@@ -174,7 +174,7 @@ def test_missing_prediction_for_numeric_target_is_an_error_not_a_crash() -> None
 
 
 def test_numeric_summary_keeps_targets_and_predictions_paired() -> None:
-    numeric_task = task("D14", "numeric", "change_point_year")
+    numeric_task = task("D14", "numeric")
     rows = [
         {
             "answer_type": "numeric",

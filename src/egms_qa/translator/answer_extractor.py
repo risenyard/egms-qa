@@ -23,6 +23,7 @@ from egms_qa.qa_construction.qa_lib import (
     format_number,
     infer_unit,
 )
+from egms_qa.qa_construction.task_specs import FRACTION_TASKS
 
 
 # The bundled classifier is unnecessary for this closed unit inventory and can
@@ -336,8 +337,7 @@ def _has_expected_unit(text: str, candidate: QuantityCandidate, unit: str) -> bo
 
 
 def _is_fraction_task(task: TaskRecord) -> bool:
-    column = task.target_column.lower()
-    return any(key in column for key in ("fraction", "coherence", "probability"))
+    return task.task_id in FRACTION_TASKS
 
 
 def _percent_value(text: str, candidate: QuantityCandidate, task: TaskRecord) -> float:
