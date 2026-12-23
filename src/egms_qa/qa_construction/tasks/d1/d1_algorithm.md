@@ -43,9 +43,9 @@ a generic change-point detector would produce different target quantities.
 
 The primary scalar primitives are:
 
-- `D12_curvature_strength`: quadratic improvement times normalized curvature effect.
-- `D13_changepoint_strength`: piecewise-linear improvement times normalized slope-change effect.
-- `D14_dominant_changepoint_time_year`: fractional-year time of the D13 changepoint, only for D13-strong tiles.
+- `D12_quadratic_trend_strength`: quadratic improvement times normalized curvature effect.
+- `D13_breakpoint_strength`: piecewise-linear improvement times normalized slope-change effect.
+- `D14_breakpoint_time_year`: fractional-year time of the D13 changepoint, only for D13-strong tiles.
 
 For each alternative model, the gain is `max(0, 1 - SSE_alternative/SSE_linear)`.
 Curvature strength multiplies this gain by `log(1 + effect)`, where the effect
@@ -70,8 +70,8 @@ D13 reaches its strong threshold; otherwise D14 is missing.
 D12/D13 strong flags:
 
 ```text
-D11_is_curved = D12_curvature_strength >= train p85
-D11_has_break = D13_changepoint_strength >= train p85
+D11_is_curved = D12_quadratic_trend_strength >= train p85
+D11_has_break = D13_breakpoint_strength >= train p85
 ```
 
 D11 class rule:

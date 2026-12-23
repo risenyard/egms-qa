@@ -84,7 +84,7 @@ def test_bad_table_keys_fail_before_output(tmp_path, monkeypatch, problem, match
 def test_missing_targets_are_retained(tmp_path, monkeypatch):
     root=tmp_path/'tables';write_tables(root)
     path=root/'b2/b2_final_table.csv';frame=pd.read_csv(path)
-    frame['B21_mean_velocity_mm_yr']=np.nan;frame.to_csv(path,index=False)
+    frame['B21_mean_vertical_velocity_mm_yr']=np.nan;frame.to_csv(path,index=False)
     labels,meta=run_builder(monkeypatch,root,tmp_path/'labels')
     assert labels['B21'].isna().all()
     stats=next(t for t in meta['tasks'] if t['id']=='B21')

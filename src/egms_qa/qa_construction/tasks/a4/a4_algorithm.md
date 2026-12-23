@@ -18,7 +18,7 @@ A4 summarizes typical measurement noise in a tile, a spatial collection of EGMS 
 For each tile, read the EGMS point-level `rmse` column and compute:
 
 ```text
-A41_median_rmse_mm = median(point_rmse_mm)
+A41_median_mp_rmse_mm = median(point_rmse_mm)
 ```
 
 The median is used because A41 is meant to describe typical measurement noise,

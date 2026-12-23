@@ -29,7 +29,7 @@ TASKS = [
     },
     {
         "task_id": "X32",
-        "target_column": "X32_representation_causality_refusal",
+        "target_column": "X32_representation_as_causal_evidence_refusal",
         "target_value": "refusal",
         "trigger": "User asks whether an embedding pattern, anchor membership, or representation rarity proves a real-world cause.",
         "refusal_reason": "Embedding similarity, rarity, or anchor assignment does not establish causal explanation.",
@@ -40,7 +40,7 @@ TASKS = [
     },
     {
         "task_id": "X33",
-        "target_column": "X33_model_mechanism_certainty_refusal",
+        "target_column": "X33_mechanism_certainty_refusal",
         "target_value": "refusal",
         "trigger": "User asks for a certain semantic meaning of a specific token dimension, latent coordinate, or model mechanism without attribution evidence.",
         "refusal_reason": "A token dimension or latent coordinate cannot be assigned a fixed physical meaning without attribution, probe, or validation evidence.",

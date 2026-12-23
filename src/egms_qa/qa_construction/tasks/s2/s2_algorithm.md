@@ -27,7 +27,7 @@ Steps:
 8. Output:
 
 ```text
-S21_local_isolation_score = mean(distance to nearest 20 train neighbors)
+S21_representation_isolation = mean(distance to nearest 20 train neighbors)
 ```
 
 Higher values mean the tile is more isolated from the training-vector population.

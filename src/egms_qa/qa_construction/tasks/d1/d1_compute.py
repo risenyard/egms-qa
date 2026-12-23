@@ -23,7 +23,7 @@ STRONG_QUANTILE = 0.85
 CP_BINS = 8
 TIME_AXIS: TimeAxis | None = None
 
-COLUMNS = ['tile_id', 'split', 'D1_n_valid_epochs', 'D11_long_term_trend_shape', 'D11_confident_trend_shape', 'D11_has_break', 'D11_is_curved', 'D12_curvature_strength', 'D12_curvature_gain', 'D12_delta_bic_quadratic', 'D12_signed_quadratic_coef', 'D13_changepoint_strength', 'D13_break_gain', 'D13_delta_bic_piecewise', 'D13_slope_delta_effect', 'D14_dominant_changepoint_time_year', 'D14_dominant_changepoint_month', 'D14_dominant_changepoint_month_index', 'D14_dominant_changepoint_time_bin8', 'D14_candidate_changepoint_time_year', 'D14_bic_selected_changepoint_time_year', 'D1_bic_linear', 'D1_bic_quadratic', 'D1_bic_piecewise', 'D1_bic_complex', 'D1_best_bic_model', 'D1_delta_bic_best_vs_linear', 'D1_linear_sse', 'D1_quadratic_sse', 'D1_piecewise_sse', 'D1_complex_sse']
+COLUMNS = ['tile_id', 'split', 'D1_n_valid_epochs', 'D11_long_term_trend_shape', 'D11_confident_trend_shape', 'D11_has_break', 'D11_is_curved', 'D12_quadratic_trend_strength', 'D12_curvature_gain', 'D12_delta_bic_quadratic', 'D12_signed_quadratic_coef', 'D13_breakpoint_strength', 'D13_break_gain', 'D13_delta_bic_piecewise', 'D13_slope_delta_effect', 'D14_breakpoint_time_year', 'D14_dominant_changepoint_month', 'D14_dominant_changepoint_month_index', 'D14_dominant_changepoint_time_bin8', 'D14_candidate_changepoint_time_year', 'D14_bic_selected_changepoint_time_year', 'D1_bic_linear', 'D1_bic_quadratic', 'D1_bic_piecewise', 'D1_bic_complex', 'D1_best_bic_model', 'D1_delta_bic_best_vs_linear', 'D1_linear_sse', 'D1_quadratic_sse', 'D1_piecewise_sse', 'D1_complex_sse']
 
 
 def _season_terms(years: np.ndarray) -> np.ndarray:
@@ -92,11 +92,11 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
     if n_valid < MIN_VALID_EPOCHS:
         return {
             **base,
-            "D12_curvature_strength": np.nan,
+            "D12_quadratic_trend_strength": np.nan,
             "D12_curvature_gain": np.nan,
             "D12_delta_bic_quadratic": np.nan,
             "D12_signed_quadratic_coef": np.nan,
-            "D13_changepoint_strength": np.nan,
+            "D13_breakpoint_strength": np.nan,
             "D13_break_gain": np.nan,
             "D13_delta_bic_piecewise": np.nan,
             "D13_slope_delta_effect": np.nan,
@@ -189,11 +189,11 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
 
     return {
         **base,
-        "D12_curvature_strength": curvature_strength,
+        "D12_quadratic_trend_strength": curvature_strength,
         "D12_curvature_gain": curvature_gain,
         "D12_delta_bic_quadratic": delta_bic_quadratic,
         "D12_signed_quadratic_coef": signed_quad,
-        "D13_changepoint_strength": cp_strength,
+        "D13_breakpoint_strength": cp_strength,
         "D13_break_gain": break_gain,
         "D13_delta_bic_piecewise": delta_bic_piecewise,
         "D13_slope_delta_effect": slope_effect,
@@ -273,11 +273,11 @@ def classify_tiles(df: pd.DataFrame, reference: pd.DataFrame | None = None) -> t
     df = df.copy()
     train = df["split"].astype(str).eq("train")
     valid = df["D1_n_valid_epochs"].ge(MIN_VALID_EPOCHS)
-    d12 = pd.to_numeric(df["D12_curvature_strength"], errors="coerce")
-    d13 = pd.to_numeric(df["D13_changepoint_strength"], errors="coerce")
+    d12 = pd.to_numeric(df["D12_quadratic_trend_strength"], errors="coerce")
+    d13 = pd.to_numeric(df["D13_breakpoint_strength"], errors="coerce")
     fit = df if reference is None else reference
-    fit_d12 = pd.to_numeric(fit["D12_curvature_strength"], errors="coerce")
-    fit_d13 = pd.to_numeric(fit["D13_changepoint_strength"], errors="coerce")
+    fit_d12 = pd.to_numeric(fit["D12_quadratic_trend_strength"], errors="coerce")
+    fit_d13 = pd.to_numeric(fit["D13_breakpoint_strength"], errors="coerce")
     fit_mask = fit["split"].eq("train") & fit["D1_n_valid_epochs"].ge(MIN_VALID_EPOCHS) & fit_d12.notna() & fit_d13.notna()
     if int(fit_mask.sum()) < 100:
         raise RuntimeError("Not enough train rows to fit D1 reference thresholds.")
@@ -302,7 +302,7 @@ def classify_tiles(df: pd.DataFrame, reference: pd.DataFrame | None = None) -> t
         for b, c, v in zip(has_break, is_curved, valid)
     ]
     df["D11_confident_trend_shape"] = pd.Series(df["D11_long_term_trend_shape"], dtype="string")
-    df["D14_dominant_changepoint_time_year"] = pd.to_numeric(df["D14_candidate_changepoint_time_year"], errors="coerce").where(has_break)
+    df["D14_breakpoint_time_year"] = pd.to_numeric(df["D14_candidate_changepoint_time_year"], errors="coerce").where(has_break)
     month_label, month_index = _month_labels(
         pd.to_numeric(df["D14_candidate_changepoint_time_year"], errors="coerce"),
         has_break,

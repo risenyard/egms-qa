@@ -50,7 +50,7 @@ z_i = a_i + j b_i
 Then:
 
 ```text
-D22_phase_coherence = |sum_i z_i| / (sum_i |z_i| + eps)
+D22_seasonal_phase_agreement = |sum_i z_i| / (sum_i |z_i| + eps)
 ```
 
 Interpretation:
@@ -82,13 +82,13 @@ The final D21 label uses the selected no-clear gate:
 
 ```text
 if invalid raw phase:
-    D21_dominant_seasonal_peak = no_clear_seasonal_peak
-elif B51_seasonality_p90 < 1.0:
-    D21_dominant_seasonal_peak = no_clear_seasonal_peak
-elif D22_phase_coherence < 0.20:
-    D21_dominant_seasonal_peak = no_clear_seasonal_peak
+    D21_season_of_annual_maximum = no_clear_seasonal_peak
+elif B51_90th_percentile_of_mp_seasonal_amplitude_mm < 1.0:
+    D21_season_of_annual_maximum = no_clear_seasonal_peak
+elif D22_seasonal_phase_agreement < 0.20:
+    D21_season_of_annual_maximum = no_clear_seasonal_peak
 else:
-    D21_dominant_seasonal_peak = raw season
+    D21_season_of_annual_maximum = raw season
 ```
 
 These gates are corpus-relative choices for the released 10,000 tiles. D21 reports a seasonal peak only when both seasonal strength and phase agreement are sufficient.
@@ -111,7 +111,7 @@ Exclude the lowest-amplitude 10% of valid points within the tile. If fewer than
 ```text
 Rbar = |sum_i A_i u_i| / (sum_i A_i + eps)
 sigma = sqrt(-2 ln(clip(Rbar, eps, 1)))
-D23_phase_dispersion_days = sigma / (2pi) * 365.25
+D23_spread_of_seasonal_peak_timing_days = sigma / (2pi) * 365.25
 ```
 
 Interpretation:
@@ -143,7 +143,7 @@ annual_amplitude_i = sqrt(beta_cos_i^2 + beta_sin_i^2)
 The tile scalar is the median point-level late-minus-early change:
 
 ```text
-D24_seasonal_amplitude_change_mm =
+D24_change_in_seasonal_amplitude_mm =
     median_i(late_annual_amplitude_i - early_annual_amplitude_i)
 ```
 

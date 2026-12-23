@@ -20,9 +20,9 @@ OUT_DIR = OUTPUTS_DIR / "tasks-rebuilt/b6"
 
 
 def _monitoring_trigger(row: pd.Series) -> str:
-    if row["B36_european_velocity_typicality"] == "extreme":
+    if row["B36_velocity_tail_z_score_class"] == "extreme":
         return "yes"
-    if row["B42_european_acceleration_typicality"] == "extreme":
+    if row["B42_acceleration_tail_z_score_class"] == "extreme":
         return "yes"
     return "no"
 
@@ -35,13 +35,13 @@ def main() -> None:
     args = ap.parse_args()
 
     b3 = pd.read_csv(args.b3_table)[
-        ["tile_id", "split", "B36_european_velocity_typicality"]
+        ["tile_id", "split", "B36_velocity_tail_z_score_class"]
     ]
     b4 = pd.read_csv(args.b4_table)[
-        ["tile_id", "split", "B42_european_acceleration_typicality"]
+        ["tile_id", "split", "B42_acceleration_tail_z_score_class"]
     ]
     df = merge_task_tables(b3, b4, "B4")
-    df["B61_monitoring_trigger"] = df.apply(_monitoring_trigger, axis=1)
+    df["B61_extreme_velocity_or_acceleration_flag"] = df.apply(_monitoring_trigger, axis=1)
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -49,7 +49,7 @@ def main() -> None:
     df.to_csv(out_path, index=False)
     print(f"wrote {out_path}")
     print(f"n_tiles={len(df)}")
-    print(df["B61_monitoring_trigger"].value_counts().to_string())
+    print(df["B61_extreme_velocity_or_acceleration_flag"].value_counts().to_string())
 
 
 if __name__ == "__main__":

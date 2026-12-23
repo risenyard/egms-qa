@@ -1,8 +1,8 @@
 """Compute the EGMS-QA B4 acceleration-strength family table.
 
 B4 contains:
-  - B41_acc_abs_p90: p90 of absolute point-level acceleration.
-  - B42_european_acceleration_typicality: European acceleration typicality band.
+  - B41_90th_percentile_of_absolute_mp_acceleration_mm_yr2: p90 of absolute point-level acceleration.
+  - B42_acceleration_tail_z_score_class: European acceleration typicality band.
 """
 from __future__ import annotations
 
@@ -42,8 +42,8 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
     return {
         "tile_id": str(tile_id),
         "split": str(split),
-        "B41_acc_abs_p90": value,
-        "B42_european_acceleration_typicality": _acceleration_typicality(value),
+        "B41_90th_percentile_of_absolute_mp_acceleration_mm_yr2": value,
+        "B42_acceleration_tail_z_score_class": _acceleration_typicality(value),
     }
 
 
@@ -67,8 +67,8 @@ def main() -> None:
     df.to_csv(out_path, index=False)
     print(f"wrote {out_path}")
     print(f"n_tiles={len(df)}")
-    print(df["B41_acc_abs_p90"].describe(percentiles=[0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_string())
-    print(df["B42_european_acceleration_typicality"].value_counts().to_string())
+    print(df["B41_90th_percentile_of_absolute_mp_acceleration_mm_yr2"].describe(percentiles=[0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_string())
+    print(df["B42_acceleration_tail_z_score_class"].value_counts().to_string())
 
 
 if __name__ == "__main__":

@@ -15,11 +15,11 @@ B6 combines two existing classifications: [B36 velocity typicality](../b3/b3_alg
 ### Rule
 
 ```text
-B61_monitoring_trigger = yes
-    if B36_european_velocity_typicality == extreme
-    or B42_european_acceleration_typicality == extreme
+B61_extreme_velocity_or_acceleration_flag = yes
+    if B36_velocity_tail_z_score_class == extreme
+    or B42_acceleration_tail_z_score_class == extreme
 else:
-    B61_monitoring_trigger = no
+    B61_extreme_velocity_or_acceleration_flag = no
 ```
 
 ## Results

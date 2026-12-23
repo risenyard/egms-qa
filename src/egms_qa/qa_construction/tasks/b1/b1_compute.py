@@ -39,9 +39,9 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
         return {
             "tile_id": str(tile_id),
             "split": str(split),
-            "B21_mean_velocity_mm_yr": v_mean,
-            "A41_median_rmse_mm": rmse_median,
-            "B11_subsidence_snr": subsidence_snr,
+            "B21_mean_vertical_velocity_mm_yr": v_mean,
+            "A41_median_mp_rmse_mm": rmse_median,
+            "B11_mean_subsidence_to_rmse_ratio": subsidence_snr,
         }
 
 
@@ -69,16 +69,16 @@ def main() -> None:
         records = list(ex.map(_read_one, rows, chunksize=args.chunksize))
 
     df = pd.DataFrame.from_records(records)
-    snr = df["B11_subsidence_snr"].to_numpy(np.float64)
-    df["B12_clear_subsidence_class"] = _classify_subsidence_snr(snr, args.tau)
+    snr = df["B11_mean_subsidence_to_rmse_ratio"].to_numpy(np.float64)
+    df["B12_mean_subsidence_above_median_rmse"] = _classify_subsidence_snr(snr, args.tau)
     df = df[
         [
             "tile_id",
             "split",
-            "B21_mean_velocity_mm_yr",
-            "A41_median_rmse_mm",
-            "B11_subsidence_snr",
-            "B12_clear_subsidence_class",
+            "B21_mean_vertical_velocity_mm_yr",
+            "A41_median_mp_rmse_mm",
+            "B11_mean_subsidence_to_rmse_ratio",
+            "B12_mean_subsidence_above_median_rmse",
         ]
     ]
 
@@ -89,8 +89,8 @@ def main() -> None:
 
     print(f"wrote {csv_path}")
     print(f"n_tiles={len(df)} tau={args.tau}")
-    print(df["B12_clear_subsidence_class"].value_counts().to_string())
-    print(pd.crosstab(df["split"], df["B12_clear_subsidence_class"]).to_string())
+    print(df["B12_mean_subsidence_above_median_rmse"].value_counts().to_string())
+    print(pd.crosstab(df["split"], df["B12_mean_subsidence_above_median_rmse"]).to_string())
 
 
 if __name__ == "__main__":

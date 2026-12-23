@@ -61,7 +61,7 @@ This gives:
 ### D31 Formula
 
 ```text
-D31_motion_intensification_mm_yr2 =
+D31_median_acceleration_along_motion_direction_mm_yr2 =
     median_i(point_intensification_i over valid moving points)
 ```
 
@@ -78,7 +78,7 @@ Interpretation:
 If D31 has a nonzero direction:
 
 ```text
-D32_acceleration_support_fraction =
+D32_acceleration_sign_agreement =
     count(sign(point_intensification_i) == sign(D31)) / valid_moving_points
 ```
 
@@ -99,7 +99,7 @@ D33 reuses the same `point_intensification_i` and the same valid moving point
 gate as D31/D32:
 
 ```text
-D33_intensification_spread_mm_yr2 =
+D33_spread_of_acceleration_along_motion_direction_mm_yr2 =
     p90(point_intensification_i) - p10(point_intensification_i)
 ```
 
@@ -126,8 +126,8 @@ bin_hotspot_score =
 Then:
 
 ```text
-D34_intensification_hotspot_strength_mm_yr2 = max(bin_hotspot_score)
-D35_intensification_hotspot_location = r{row}c{col} of the max bin
+D34_largest_cell_mean_of_absolute_acceleration_mm_yr2 = max(bin_hotspot_score)
+D35_cell_with_largest_mean_absolute_acceleration = r{row}c{col} of the max bin
 ```
 
 If the tile-level validity gate fails, D34 is undefined and D35 is `none`. The location format is `r{row}c{col}`, with row and column indices from 0 to 7 increasing along centered y and x.

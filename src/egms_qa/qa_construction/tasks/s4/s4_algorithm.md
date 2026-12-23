@@ -22,7 +22,7 @@ For a tile with valid patch tokens `p_i`:
 
 ```text
 patch_centroid = mean_i(p_i)
-S41_encoder_perceived_local_structure_strength
+S41_variability_of_cell_tokens_within_tile
     = RMS_i(p_i - patch_centroid) / RMS_i(p_i)
 ```
 
@@ -33,7 +33,7 @@ For S43:
 
 ```text
 residual_i = ||p_i - patch_centroid||
-S43_encoder_perceived_local_structure_concentration
+S43_concentration_of_token_variability
     = Gini_i(residual_i)
 ```
 

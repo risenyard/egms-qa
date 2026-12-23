@@ -27,12 +27,12 @@ def threshold_mask(table: pd.DataFrame, threshold_pool: str) -> pd.Series:
 
 def add_tail_classes(table: pd.DataFrame, threshold_pool: str, reference: pd.DataFrame | None = None) -> tuple[pd.DataFrame, dict]:
     table = table.copy()
-    score = table["A21_masked_global_mse_z"].astype(float)
+    score = table["A21_masked_reconstruction_error"].astype(float)
     fit = table if reference is None else reference
     pool = threshold_mask(fit, threshold_pool)
     if not pool.any():
         raise ValueError(f"threshold pool {threshold_pool!r} has no rows")
-    threshold_score = fit.loc[pool, "A21_masked_global_mse_z"].astype(float)
+    threshold_score = fit.loc[pool, "A21_masked_reconstruction_error"].astype(float)
     threshold_rmse_mm = fit.loc[pool, "A21_masked_global_rmse_mm"].astype(float)
     q75, q95, q99 = [float(threshold_score.quantile(q)) for q in (0.75, 0.95, 0.99)]
     r75, r95, r99 = [float(threshold_rmse_mm.quantile(q)) for q in (0.75, 0.95, 0.99)]
@@ -53,7 +53,7 @@ def add_tail_classes(table: pd.DataFrame, threshold_pool: str, reference: pd.Dat
         "scheme": "corpus_relative_tail_strata",
         "threshold_pool": threshold_pool,
         "threshold_pool_n": int(pool.sum()),
-        "target": "A21_masked_global_mse_z",
+        "target": "A21_masked_reconstruction_error",
         "thresholds": {
             "reconstructable_max_p75": q75,
             "mildly_hard_max_p95": q95,
@@ -138,9 +138,9 @@ def main() -> None:
     summary = {
         "task": "A21",
         "n_tiles": int(len(table)),
-        "target": "A21_masked_global_mse_z",
+        "target": "A21_masked_reconstruction_error",
         "metric_diagnostics": {
-            "A21_masked_global_mse_z": summarize(table["A21_masked_global_mse_z"].to_numpy(dtype=float)),
+            "A21_masked_reconstruction_error": summarize(table["A21_masked_reconstruction_error"].to_numpy(dtype=float)),
             "A21_masked_global_rmse_mm": summarize(table["A21_masked_global_rmse_mm"].to_numpy(dtype=float)),
         },
         "classification": class_summary,

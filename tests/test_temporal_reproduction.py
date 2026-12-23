@@ -55,16 +55,16 @@ def test_d1_thresholds_use_only_training_tiles_and_gate_time():
     frame['tile_id'] = [str(i) for i in range(102)]
     frame['split'] = ['train']*100 + ['val','test']
     frame['D1_n_valid_epochs'] = 294
-    frame['D12_curvature_strength'] = list(range(100)) + [1e9, 1e9]
-    frame['D13_changepoint_strength'] = list(range(100)) + [1e9, 1e9]
+    frame['D12_quadratic_trend_strength'] = list(range(100)) + [1e9, 1e9]
+    frame['D13_breakpoint_strength'] = list(range(100)) + [1e9, 1e9]
     frame['D14_candidate_changepoint_time_year'] = 2021.25
     result, summary = classify_tiles(frame)
     assert summary['thresholds_fit_on_train']['d12_strong_threshold'] == pytest.approx(84.15)
     assert summary['thresholds_fit_on_train']['d13_strong_threshold'] == pytest.approx(84.15)
     assert result.loc[0, 'D11_long_term_trend_shape'] == 'linear_trend'
-    assert pd.isna(result.loc[0, 'D14_dominant_changepoint_time_year'])
+    assert pd.isna(result.loc[0, 'D14_breakpoint_time_year'])
     assert result.loc[101, 'D11_long_term_trend_shape'] == 'complex_trend'
-    assert result.loc[101, 'D14_dominant_changepoint_time_year'] == 2021.25
+    assert result.loc[101, 'D14_breakpoint_time_year'] == 2021.25
 
 
 def test_d1_computes_geometry_from_npz_without_intermediate_table(tmp_path):
@@ -76,9 +76,9 @@ def test_d1_computes_geometry_from_npz_without_intermediate_table(tmp_path):
     np.savez(tile, time_series=np.tile(y, (3,1)))
     result = _read_one(('tile','train',str(tile)))
     assert result['D12_curvature_gain'] > 0.99
-    assert result['D12_curvature_strength'] > 0
+    assert result['D12_quadratic_trend_strength'] > 0
     assert result['D1_n_valid_epochs'] == 294
-    assert np.isfinite(result['D13_changepoint_strength'])
+    assert np.isfinite(result['D13_breakpoint_strength'])
 
 
 def test_s3_reads_d1_geometry_and_aligns_an_explicit_table(tmp_path, monkeypatch):
@@ -87,14 +87,14 @@ def test_s3_reads_d1_geometry_and_aligns_an_explicit_table(tmp_path, monkeypatch
         columns = dict(s3_compute.SOURCES)[family]
         return pd.DataFrame({'tile_id':['a','b'], 'split':['train','test'], **{key:[3.,4.] for key in columns}})
     monkeypatch.setattr(s3_compute, 'read_family', family_table)
-    assert s3_compute.merge_sources(tmp_path)['D12_curvature_strength'].tolist() == [3.,4.]
+    assert s3_compute.merge_sources(tmp_path)['D12_quadratic_trend_strength'].tolist() == [3.,4.]
     path = tmp_path/'d1.csv'
     inputs = pd.DataFrame({'tile_id':['b','a'],'split':['test','train'],
-                           'D12_curvature_strength':[4.,3.], 'D13_changepoint_strength':[5.,np.nan]})
+                           'D12_quadratic_trend_strength':[4.,3.], 'D13_breakpoint_strength':[5.,np.nan]})
     inputs.to_csv(path,index=False)
     actual = s3_compute.merge_sources(tmp_path,path)
-    assert actual['D12_curvature_strength'].tolist() == [3.,4.]
-    assert pd.isna(actual.loc[0,'D13_changepoint_strength'])
+    assert actual['D12_quadratic_trend_strength'].tolist() == [3.,4.]
+    assert pd.isna(actual.loc[0,'D13_breakpoint_strength'])
     inputs.loc[0,'split']='val'
     inputs.to_csv(path,index=False)
     with pytest.raises(ValueError, match='index mismatch'):

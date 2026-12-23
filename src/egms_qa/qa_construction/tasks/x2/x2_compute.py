@@ -18,7 +18,7 @@ ANSWER_POLICY = (
 TASKS = [
     {
         "task_id": "X21",
-        "target_column": "X21_exact_asset_refusal",
+        "target_column": "X21_exact_assets_refusal",
         "target_value": "refusal",
         "trigger": "User asks for a specific address, building, road segment, parcel, or named asset conclusion.",
         "refusal_reason": "The task set is tile-level and does not support exact asset-level judgment.",
@@ -29,7 +29,7 @@ TASKS = [
     },
     {
         "task_id": "X22",
-        "target_column": "X22_point_subcell_exact_refusal",
+        "target_column": "X22_sub_cell_mps_refusal",
         "target_value": "refusal",
         "trigger": "User asks for a single point, sub-cell, exact pixel, or exact coordinate-level conclusion.",
         "refusal_reason": "The supported spatial scale is tile-level, with limited 8x8 bin-level explanation for specific tasks.",
@@ -40,7 +40,7 @@ TASKS = [
     },
     {
         "task_id": "X23",
-        "target_column": "X23_unsupported_displacement_component_refusal",
+        "target_column": "X23_other_displacement_components_refusal",
         "target_value": "refusal",
         "trigger": "User asks for a displacement direction or component not present in the input, such as unsupported horizontal or LOS-outside conclusions.",
         "refusal_reason": "The task can only answer displacement components and derived quantities present in the provided EGMS inputs.",
@@ -73,7 +73,7 @@ TASKS = [
     },
     {
         "task_id": "X26",
-        "target_column": "X26_unsupported_ranking_superlative_refusal",
+        "target_column": "X26_open_rankings_refusal",
         "target_value": "refusal",
         "trigger": "User asks for open-world ranking or superlatives such as worst in Europe, rank number, most severe, or highest risk.",
         "refusal_reason": "Task-defined Europe/corpus-relative classes can be answered, but open-world ranks or superlatives require a defined ranking table and reference universe.",

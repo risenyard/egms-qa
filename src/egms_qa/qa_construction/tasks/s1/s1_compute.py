@@ -150,8 +150,8 @@ def assign_all(x_all: np.ndarray, anchors: np.ndarray, details: pd.DataFrame) ->
     return pd.DataFrame(
         {
             "reference_anchor_id": anchor_ids[nearest_col],
-            "S12_reference_anchor_distance": nearest_distance.astype(float),
-            "S13_reference_anchor_margin": margin.astype(float),
+            "S12_distance_to_nearest_representation_cluster": nearest_distance.astype(float),
+            "S13_assignment_margin": margin.astype(float),
         }
     )
 
@@ -175,7 +175,7 @@ def fit_gmm_bic(x: np.ndarray, max_components: int = 6) -> tuple[GaussianMixture
 
 
 def fit_status_reference(assignments: pd.DataFrame, train_mask: np.ndarray) -> dict:
-    raw = assignments[["S12_reference_anchor_distance", "S13_reference_anchor_margin"]].to_numpy(dtype=float)
+    raw = assignments[["S12_distance_to_nearest_representation_cluster", "S13_assignment_margin"]].to_numpy(dtype=float)
     scaler = StandardScaler().fit(raw[train_mask])
     train_z = scaler.transform(raw[train_mask])
     model, bic = fit_gmm_bic(train_z, max_components=6)
@@ -209,13 +209,13 @@ def fit_status_reference(assignments: pd.DataFrame, train_mask: np.ndarray) -> d
     labels[far_comp] = "far_or_ambiguous_from_reference_anchors"
     labels[low_margin_comp] = "far_or_ambiguous_from_reference_anchors"
 
-    comp_df["S14_reference_assignment_status"] = comp_df["component"].astype(int).map(labels)
+    comp_df["S14_assignment_clarity"] = comp_df["component"].astype(int).map(labels)
     return {"scaler": scaler, "model": model, "labels": labels, "components": comp_df, "bic": bic}
 
 
 def gmm2d_status(assignments: pd.DataFrame, train_mask: np.ndarray, reference: dict | None = None):
     state = fit_status_reference(assignments, train_mask) if reference is None else reference
-    raw = assignments[["S12_reference_anchor_distance", "S13_reference_anchor_margin"]].to_numpy(dtype=float)
+    raw = assignments[["S12_distance_to_nearest_representation_cluster", "S13_assignment_margin"]].to_numpy(dtype=float)
     components = state["model"].predict(state["scaler"].transform(raw))
     status = np.asarray([state["labels"][int(c)] for c in components], dtype=object)
     return status, state["components"], state["bic"]
@@ -242,20 +242,20 @@ def build_outputs(token_cache: Path, out_dir: Path, reference_state: Path | None
             "tile_id": meta["tile_id"].astype(str),
             "split": meta["split"].astype(str),
             "reference_anchor_id": assignments["reference_anchor_id"].astype(int),
-            "S11_reference_anchor_profile": profile,
-            "S12_reference_anchor_distance": assignments["S12_reference_anchor_distance"],
-            "S13_reference_anchor_margin": assignments["S13_reference_anchor_margin"],
-            "S14_reference_assignment_status": status,
-            "S15_reference_anchor_profile_description": description,
+            "S11_nearest_representation_cluster": profile,
+            "S12_distance_to_nearest_representation_cluster": assignments["S12_distance_to_nearest_representation_cluster"],
+            "S13_assignment_margin": assignments["S13_assignment_margin"],
+            "S14_assignment_clarity": status,
+            "S15_description_of_representation_cluster": description,
         }
     )
     final.to_csv(out_dir / "s1_final_table.csv", index=False)
 
     profile_map = anchor_details.copy()
-    profile_map["S11_reference_anchor_profile"] = profile_map["reference_anchor_id"].map(
+    profile_map["S11_nearest_representation_cluster"] = profile_map["reference_anchor_id"].map(
         lambda x: PROFILE_MAP[int(x)]["profile"]
     )
-    profile_map["S15_reference_anchor_profile_description"] = profile_map["reference_anchor_id"].map(
+    profile_map["S15_description_of_representation_cluster"] = profile_map["reference_anchor_id"].map(
         lambda x: PROFILE_MAP[int(x)]["description"]
     )
     profile_map.to_csv(out_dir / "s1_anchor_profile_map.csv", index=False)
@@ -263,11 +263,11 @@ def build_outputs(token_cache: Path, out_dir: Path, reference_state: Path | None
     gmm_bic.to_csv(out_dir / "s1_s14_gmm2d_bic.csv", index=False)
 
     status_counts = (
-        final["S14_reference_assignment_status"].value_counts().rename_axis("label").reset_index(name="count")
+        final["S14_assignment_clarity"].value_counts().rename_axis("label").reset_index(name="count")
     )
     status_counts["fraction"] = status_counts["count"] / len(final)
     anchor_counts = (
-        final.groupby(["reference_anchor_id", "S11_reference_anchor_profile"])
+        final.groupby(["reference_anchor_id", "S11_nearest_representation_cluster"])
         .size()
         .rename("count")
         .reset_index()
@@ -295,10 +295,10 @@ def build_outputs(token_cache: Path, out_dir: Path, reference_state: Path | None
 def plot(final: pd.DataFrame, out_dir: Path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(13, 5))
     ax = axes[0]
-    for label, group in final.groupby("S14_reference_assignment_status"):
+    for label, group in final.groupby("S14_assignment_clarity"):
         ax.scatter(
-            group["S12_reference_anchor_distance"],
-            group["S13_reference_anchor_margin"],
+            group["S12_distance_to_nearest_representation_cluster"],
+            group["S13_assignment_margin"],
             s=7,
             alpha=0.35,
             label=label,

@@ -9,7 +9,7 @@ C1 contains:
   8x8 bin with the largest mean absolute velocity.
 
 Formula:
-  C11_noise_aware_moving_fraction = mean(abs(mean_velocity) / rmse >= 1.0)
+  C11_fraction_of_moving_mps = mean(abs(mean_velocity) / rmse >= 1.0)
 """
 from __future__ import annotations
 
@@ -46,9 +46,9 @@ def _train_thresholds(df: pd.DataFrame, column: str, quantiles: list[float]) -> 
 
 def _add_moving_extent_class(df: pd.DataFrame, reference: pd.DataFrame | None = None) -> tuple[pd.DataFrame, list[float]]:
     df = df.copy()
-    thresholds = _train_thresholds(df if reference is None else reference, "C11_noise_aware_moving_fraction", C12_QUANTILES)
-    df["C12_motion_extent_class"] = pd.cut(
-        df["C11_noise_aware_moving_fraction"].astype(float),
+    thresholds = _train_thresholds(df if reference is None else reference, "C11_fraction_of_moving_mps", C12_QUANTILES)
+    df["C12_moving_mp_extent_class"] = pd.cut(
+        df["C11_fraction_of_moving_mps"].astype(float),
         bins=[-np.inf, *thresholds, np.inf],
         labels=C12_LABELS,
         include_lowest=True,
@@ -112,8 +112,8 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
         return {
             "tile_id": str(tile_id),
             "split": str(split),
-            "C11_noise_aware_moving_fraction": value,
-            "C13_moving_bin_location": _dominant_velocity_bin(coords, mv),
+            "C11_fraction_of_moving_mps": value,
+            "C13_cell_with_largest_mean_absolute_velocity": _dominant_velocity_bin(coords, mv),
         }
 
 
@@ -140,9 +140,9 @@ def main() -> None:
         [
             "tile_id",
             "split",
-            "C11_noise_aware_moving_fraction",
-            "C12_motion_extent_class",
-            "C13_moving_bin_location",
+            "C11_fraction_of_moving_mps",
+            "C12_moving_mp_extent_class",
+            "C13_cell_with_largest_mean_absolute_velocity",
         ]
     ]
     out_dir = Path(args.out_dir)
@@ -153,9 +153,9 @@ def main() -> None:
     print(f"wrote {out_path}")
     print(f"n_tiles={len(df)}")
     print(f"C12 train thresholds p10/p50/p90={thresholds}")
-    print(df["C11_noise_aware_moving_fraction"].describe(percentiles=[0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_string())
-    print(df["C12_motion_extent_class"].value_counts().to_string())
-    print(df["C13_moving_bin_location"].value_counts().head(12).to_string())
+    print(df["C11_fraction_of_moving_mps"].describe(percentiles=[0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_string())
+    print(df["C12_moving_mp_extent_class"].value_counts().to_string())
+    print(df["C13_cell_with_largest_mean_absolute_velocity"].value_counts().head(12).to_string())
 
 
 if __name__ == "__main__":

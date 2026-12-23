@@ -1,11 +1,11 @@
 """Compute EGMS-QA D3 acceleration family targets.
 
 Current targets:
-  - D31_motion_intensification_mm_yr2
-  - D32_acceleration_support_fraction
-  - D33_intensification_spread_mm_yr2
-  - D34_intensification_hotspot_strength_mm_yr2
-  - D35_intensification_hotspot_location
+  - D31_median_acceleration_along_motion_direction_mm_yr2
+  - D32_acceleration_sign_agreement
+  - D33_spread_of_acceleration_along_motion_direction_mm_yr2
+  - D34_largest_cell_mean_of_absolute_acceleration_mm_yr2
+  - D35_cell_with_largest_mean_absolute_acceleration
 
 D3 is a point-level acceleration-field story. It uses point-level motion
 direction, point-level acceleration, and point-level RMSE. It does not use a
@@ -111,11 +111,11 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
         return {
             "tile_id": str(tile_id),
             "split": str(split),
-            "D31_motion_intensification_mm_yr2": np.nan,
-            "D32_acceleration_support_fraction": np.nan,
-            "D33_intensification_spread_mm_yr2": np.nan,
-            "D34_intensification_hotspot_strength_mm_yr2": np.nan,
-            "D35_intensification_hotspot_location": "none",
+            "D31_median_acceleration_along_motion_direction_mm_yr2": np.nan,
+            "D32_acceleration_sign_agreement": np.nan,
+            "D33_spread_of_acceleration_along_motion_direction_mm_yr2": np.nan,
+            "D34_largest_cell_mean_of_absolute_acceleration_mm_yr2": np.nan,
+            "D35_cell_with_largest_mean_absolute_acceleration": "none",
             "D3_acceleration_validity_reason": "no_valid_motion_points",
             "D3_passes_valid_motion_gate": False,
             "D32_raw_support_reason": "no_valid_motion_points",
@@ -181,11 +181,11 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
     return {
         "tile_id": str(tile_id),
         "split": str(split),
-        "D31_motion_intensification_mm_yr2": d31,
-        "D32_acceleration_support_fraction": d32,
-        "D33_intensification_spread_mm_yr2": d33,
-        "D34_intensification_hotspot_strength_mm_yr2": d34,
-        "D35_intensification_hotspot_location": d35,
+        "D31_median_acceleration_along_motion_direction_mm_yr2": d31,
+        "D32_acceleration_sign_agreement": d32,
+        "D33_spread_of_acceleration_along_motion_direction_mm_yr2": d33,
+        "D34_largest_cell_mean_of_absolute_acceleration_mm_yr2": d34,
+        "D35_cell_with_largest_mean_absolute_acceleration": d35,
         "D3_acceleration_validity_reason": validity_reason,
         "D3_passes_valid_motion_gate": passes_gate,
         "D32_raw_support_reason": reason,
@@ -209,10 +209,10 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
 
 
 def _plot_distribution(df: pd.DataFrame, out_path: Path) -> None:
-    d31 = df["D31_motion_intensification_mm_yr2"].dropna()
-    d32 = df["D32_acceleration_support_fraction"].dropna()
-    d33 = df["D33_intensification_spread_mm_yr2"].dropna()
-    d34 = df["D34_intensification_hotspot_strength_mm_yr2"].dropna()
+    d31 = df["D31_median_acceleration_along_motion_direction_mm_yr2"].dropna()
+    d32 = df["D32_acceleration_sign_agreement"].dropna()
+    d33 = df["D33_spread_of_acceleration_along_motion_direction_mm_yr2"].dropna()
+    d34 = df["D34_largest_cell_mean_of_absolute_acceleration_mm_yr2"].dropna()
     lo, hi = d31.quantile([0.01, 0.99]) if len(d31) else (np.nan, np.nan)
     if not np.isfinite(lo) or not np.isfinite(hi) or lo >= hi:
         lo, hi = (-1.0, 1.0) if not len(d31) else (float(d31.min()), float(d31.max()))
@@ -247,7 +247,7 @@ def _plot_distribution(df: pd.DataFrame, out_path: Path) -> None:
     ax.set_ylabel("tiles")
 
     location_counts = np.zeros((GRID, GRID), dtype=np.int64)
-    for loc, count in df["D35_intensification_hotspot_location"].value_counts().items():
+    for loc, count in df["D35_cell_with_largest_mean_absolute_acceleration"].value_counts().items():
         if not isinstance(loc, str) or loc == "none":
             continue
         try:
@@ -295,11 +295,11 @@ def main() -> None:
         [
             "tile_id",
             "split",
-            "D31_motion_intensification_mm_yr2",
-            "D32_acceleration_support_fraction",
-            "D33_intensification_spread_mm_yr2",
-            "D34_intensification_hotspot_strength_mm_yr2",
-            "D35_intensification_hotspot_location",
+            "D31_median_acceleration_along_motion_direction_mm_yr2",
+            "D32_acceleration_sign_agreement",
+            "D33_spread_of_acceleration_along_motion_direction_mm_yr2",
+            "D34_largest_cell_mean_of_absolute_acceleration_mm_yr2",
+            "D35_cell_with_largest_mean_absolute_acceleration",
             "D3_acceleration_validity_reason",
         ]
     ].copy()
@@ -315,10 +315,10 @@ def main() -> None:
     final.to_csv(final_path, index=False)
     diagnostics.to_csv(diagnostics_path, index=False)
     score_cols = [
-        "D31_motion_intensification_mm_yr2",
-        "D32_acceleration_support_fraction",
-        "D33_intensification_spread_mm_yr2",
-        "D34_intensification_hotspot_strength_mm_yr2",
+        "D31_median_acceleration_along_motion_direction_mm_yr2",
+        "D32_acceleration_sign_agreement",
+        "D33_spread_of_acceleration_along_motion_direction_mm_yr2",
+        "D34_largest_cell_mean_of_absolute_acceleration_mm_yr2",
         "D31_raw_motion_intensification_mm_yr2",
         "D32_raw_acceleration_support_fraction",
         "D33_raw_intensification_spread_mm_yr2",
@@ -337,21 +337,21 @@ def main() -> None:
     summary = {
         "n_tiles": int(len(final)),
         "tasks": [
-            "D31_motion_intensification_mm_yr2",
-            "D32_acceleration_support_fraction",
-            "D33_intensification_spread_mm_yr2",
-            "D34_intensification_hotspot_strength_mm_yr2",
-            "D35_intensification_hotspot_location",
+            "D31_median_acceleration_along_motion_direction_mm_yr2",
+            "D32_acceleration_sign_agreement",
+            "D33_spread_of_acceleration_along_motion_direction_mm_yr2",
+            "D34_largest_cell_mean_of_absolute_acceleration_mm_yr2",
+            "D35_cell_with_largest_mean_absolute_acceleration",
         ],
         "formula": {
             "valid_motion_point": "finite(mean_velocity, acceleration, rmse) and abs(mean_velocity)/(rmse+eps) >= 1",
             "valid_tile_gate": "D31_valid_motion_point_count >= 100 and D31_valid_motion_point_fraction >= 0.10",
             "point_intensification": "sign(mean_velocity_i) * acceleration_i",
-            "D31_motion_intensification_mm_yr2": "median_i(point_intensification_i over valid motion points); NaN when the valid tile gate fails",
-            "D32_acceleration_support_fraction": "fraction of valid motion points with the same nonzero sign as D31; NaN when D31 has no nonzero direction or the valid tile gate fails",
-            "D33_intensification_spread_mm_yr2": "p90(point_intensification_i) - p10(point_intensification_i) over valid motion points; NaN when the valid tile gate fails",
-            "D34_intensification_hotspot_strength_mm_yr2": "max over 8x8 bins of mean(abs(point_intensification_i)); each bin requires at least 5 valid motion points; NaN when the valid tile gate fails",
-            "D35_intensification_hotspot_location": "r{row}c{col} location of the D34 max bin; none when the valid tile gate fails or no valid bin exists",
+            "D31_median_acceleration_along_motion_direction_mm_yr2": "median_i(point_intensification_i over valid motion points); NaN when the valid tile gate fails",
+            "D32_acceleration_sign_agreement": "fraction of valid motion points with the same nonzero sign as D31; NaN when D31 has no nonzero direction or the valid tile gate fails",
+            "D33_spread_of_acceleration_along_motion_direction_mm_yr2": "p90(point_intensification_i) - p10(point_intensification_i) over valid motion points; NaN when the valid tile gate fails",
+            "D34_largest_cell_mean_of_absolute_acceleration_mm_yr2": "max over 8x8 bins of mean(abs(point_intensification_i)); each bin requires at least 5 valid motion points; NaN when the valid tile gate fails",
+            "D35_cell_with_largest_mean_absolute_acceleration": "r{row}c{col} location of the D34 max bin; none when the valid tile gate fails or no valid bin exists",
         },
         "interpretation": {
             "D31_positive": "dominant motion is intensifying",
@@ -378,7 +378,7 @@ def main() -> None:
         },
         "intentional_exclusions": [
             "D3 does not use a tile-level B34 direction to flip point-level acceleration.",
-            "D31/D32 are not acceleration-strength tasks; B41_acc_abs_p90 already measures strength.",
+            "D31/D32 are not acceleration-strength tasks; B41_90th_percentile_of_absolute_mp_acceleration_mm_yr2 already measures strength.",
             "D33 is not raw acceleration strength; it is the spread of direction-aware point intensification.",
             "D34 is not raw acceleration strength; it is the strongest local bin of direction-aware point intensification.",
             "D31/D32/D33/D34 are scalar-only and are not classified into hard bands.",
@@ -387,7 +387,7 @@ def main() -> None:
         .describe(percentiles=[0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99])
         .to_dict(),
         "d3_validity_reason_counts": diagnostics["D3_acceleration_validity_reason"].value_counts(dropna=False).to_dict(),
-        "d35_location_counts": diagnostics["D35_intensification_hotspot_location"].value_counts(dropna=False).head(20).to_dict(),
+        "d35_location_counts": diagnostics["D35_cell_with_largest_mean_absolute_acceleration"].value_counts(dropna=False).head(20).to_dict(),
         "d32_raw_support_reason_counts": diagnostics["D32_raw_support_reason"].value_counts(dropna=False).to_dict(),
     }
     with summary_path.open("w") as f:
@@ -402,7 +402,7 @@ def main() -> None:
         percentiles=[0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99]
     ).to_string())
     print(diagnostics["D3_acceleration_validity_reason"].value_counts(dropna=False).to_string())
-    print(diagnostics["D35_intensification_hotspot_location"].value_counts(dropna=False).head(20).to_string())
+    print(diagnostics["D35_cell_with_largest_mean_absolute_acceleration"].value_counts(dropna=False).head(20).to_string())
     print(diagnostics["D32_raw_support_reason"].value_counts(dropna=False).to_string())
 
 

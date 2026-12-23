@@ -32,7 +32,7 @@ Undefined values are omitted from the maximum within each dimension.
 ### Formula
 
 1. Use train tiles only as the reference population.
-2. Convert `S21_local_isolation_score` to `embedding_rarity_p`.
+2. Convert `S21_representation_isolation` to `embedding_rarity_p`.
 3. Convert every sentinel scalar to its train empirical percentile `p0-p99`.
 4. For each axis, take the maximum sentinel percentile inside that axis:
    `quality`, `motion`, `spatial`, and `temporal`.
@@ -42,7 +42,7 @@ Undefined values are omitted from the maximum within each dimension.
 7. Output:
 
 ```text
-S31_representation_monitoring_rarity_gap_p
+S31_gap_between_representation_and_monitoring_rarity
     = embedding_rarity_p - monitoring_rarity_p
 ```
 
@@ -88,7 +88,7 @@ motion_axis   = max(p(B33), p(B41), p(B51))
 spatial_axis  = max(p(C11), p(C21), p(C31), p(C41))
 temporal_axis = max(p(D12), p(D13), p(D22), p(D31))
 
-S33_monitoring_distinctive_dimension
+S33_most_unusual_monitoring_group
     = argmax(quality_axis, motion_axis, spatial_axis, temporal_axis)
 ```
 

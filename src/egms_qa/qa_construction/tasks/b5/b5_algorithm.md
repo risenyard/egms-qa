@@ -15,12 +15,12 @@ B5 summarizes seasonal strength across the observation points in a tile. It read
 ### Formula
 
 ```text
-B51_seasonality_p90 = percentile(point seasonality, 90)
+B51_90th_percentile_of_mp_seasonal_amplitude_mm = percentile(point seasonality, 90)
 ```
 
 ### Output
 
-- `B51_seasonality_p90`: continuous scalar.
+- `B51_90th_percentile_of_mp_seasonal_amplitude_mm`: continuous scalar.
 
 ## Results
 

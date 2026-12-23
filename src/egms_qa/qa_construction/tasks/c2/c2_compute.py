@@ -10,7 +10,7 @@ For each valid 8x8 spatial bin:
   bin_mean_abs_velocity = mean(abs(point mean_velocity))
 
 For each tile:
-  C21_spatial_concentration_score = Gini(bin_mean_abs_velocity over valid bins)
+  C21_concentration_of_motion_across_cells = Gini(bin_mean_abs_velocity over valid bins)
 """
 from __future__ import annotations
 
@@ -46,9 +46,9 @@ def _train_thresholds(df: pd.DataFrame, column: str, quantiles: list[float]) -> 
 
 def _add_concentration_class(df: pd.DataFrame, reference: pd.DataFrame | None = None) -> tuple[pd.DataFrame, list[float]]:
     df = df.copy()
-    thresholds = _train_thresholds(df if reference is None else reference, "C21_spatial_concentration_score", C22_QUANTILES)
-    df["C22_spatial_concentration_class"] = pd.cut(
-        df["C21_spatial_concentration_score"].astype(float),
+    thresholds = _train_thresholds(df if reference is None else reference, "C21_concentration_of_motion_across_cells", C22_QUANTILES)
+    df["C22_concentration_class"] = pd.cut(
+        df["C21_concentration_of_motion_across_cells"].astype(float),
         bins=[-np.inf, *thresholds, np.inf],
         labels=C22_LABELS,
         include_lowest=True,
@@ -96,7 +96,7 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
     return {
         "tile_id": str(tile_id),
         "split": str(split),
-        "C21_spatial_concentration_score": score,
+        "C21_concentration_of_motion_across_cells": score,
     }
 
 
@@ -116,7 +116,7 @@ def main() -> None:
 
     df = pd.DataFrame.from_records(records)
     df, thresholds = _add_concentration_class(df, reference_table(args.reference_state, "c2"))
-    df = df[["tile_id", "split", "C21_spatial_concentration_score", "C22_spatial_concentration_class"]]
+    df = df[["tile_id", "split", "C21_concentration_of_motion_across_cells", "C22_concentration_class"]]
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "c2_final_table.csv"
@@ -125,8 +125,8 @@ def main() -> None:
     print(f"wrote {out_path}")
     print(f"n_tiles={len(df)}")
     print(f"C22 train thresholds p10/p50/p90={thresholds}")
-    print(df["C21_spatial_concentration_score"].describe(percentiles=[0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_string())
-    print(df["C22_spatial_concentration_class"].value_counts().to_string())
+    print(df["C21_concentration_of_motion_across_cells"].describe(percentiles=[0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_string())
+    print(df["C22_concentration_class"].value_counts().to_string())
 
 
 if __name__ == "__main__":

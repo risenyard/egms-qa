@@ -20,9 +20,9 @@ The three strengths have different units. Convert each to an empirical percentil
 For each process:
 
 ```text
-D41_trend_rank        = train_empirical_percentile_rank(B33_vel_abs_p90_mm_yr)
-D41_seasonal_rank     = train_empirical_percentile_rank(B51_seasonality_p90)
-D41_acceleration_rank = train_empirical_percentile_rank(B41_acc_abs_p90)
+D41_trend_rank        = train_empirical_percentile_rank(B33_90th_percentile_of_absolute_mp_velocity_mm_yr)
+D41_seasonal_rank     = train_empirical_percentile_rank(B51_90th_percentile_of_mp_seasonal_amplitude_mm)
+D41_acceleration_rank = train_empirical_percentile_rank(B41_90th_percentile_of_absolute_mp_acceleration_mm_yr2)
 ```
 
 Then:
@@ -52,17 +52,17 @@ They are not physical thresholds.
 D42 refines D41 with the most relevant temporal detail:
 
 ```text
-D42_temporal_evolution_archetype
+D42_temporal_behavior_class
 ```
 
 Input columns:
 
 | source | input | role |
 |---|---|---|
-| D41 | `D41_temporal_dominant_process` | select low activity, trend, seasonal, acceleration, or mixed detail |
+| D41 | `D41_dominant_temporal_component` | select low activity, trend, seasonal, acceleration, or mixed detail |
 | D11 | `D11_long_term_trend_shape` | trend-dominant subtype |
-| D21 | `D21_dominant_seasonal_peak` | seasonal-dominant clear vs unclear phase |
-| D31 | `D31_motion_intensification_mm_yr2` | acceleration-dominant direction |
+| D21 | `D21_season_of_annual_maximum` | seasonal-dominant clear vs unclear phase |
+| D31 | `D31_median_acceleration_along_motion_direction_mm_yr2` | acceleration-dominant direction |
 | D41 ranks | `D41_trend_rank`, `D41_seasonal_rank`, `D41_acceleration_rank` | mixed top-two process pair |
 
 Class rule:

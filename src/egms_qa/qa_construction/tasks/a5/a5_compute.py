@@ -36,9 +36,9 @@ def classify(row: dict[str, str]) -> tuple[str, str]:
     severe: list[str] = []
     caution: list[str] = []
 
-    if row["A12_representation_stability_class"] == "extreme":
+    if row["A12_sensitivity_class"] == "extreme":
         severe.append("unstable_representation")
-    elif row["A12_representation_stability_class"] == "highly_sensitive":
+    elif row["A12_sensitivity_class"] == "highly_sensitive":
         caution.append("sensitive_representation")
 
     if row["A22_reconstruction_reliability_class"] == "unreliable":
@@ -46,14 +46,14 @@ def classify(row: dict[str, str]) -> tuple[str, str]:
     elif row["A22_reconstruction_reliability_class"] == "high_error":
         caution.append("high_reconstruction_error")
 
-    if row["A32_spatial_coverage_class"] == "highly_fragmented":
+    if row["A32_coverage_class"] == "highly_fragmented":
         severe.append("fragmented_coverage")
-    elif row["A32_spatial_coverage_class"] == "sparse":
+    elif row["A32_coverage_class"] == "sparse":
         caution.append("sparse_coverage")
 
-    if row["A42_noise_level_class"] == "very_high_noise":
+    if row["A42_rmse_class"] == "very_high_noise":
         severe.append("very_high_noise")
-    elif row["A42_noise_level_class"] == "high_noise":
+    elif row["A42_rmse_class"] == "high_noise":
         caution.append("high_noise")
 
     if severe:
@@ -97,12 +97,12 @@ def main() -> None:
             fieldnames=[
                 "tile_id",
                 "split",
-                "A51_monitoring_usability_class",
-                "A52_monitoring_usability_reason",
-                "A12_representation_stability_class",
+                "A51_data_usability",
+                "A52_reason_for_usability_class",
+                "A12_sensitivity_class",
                 "A22_reconstruction_reliability_class",
-                "A32_spatial_coverage_class",
-                "A42_noise_level_class",
+                "A32_coverage_class",
+                "A42_rmse_class",
             ],
         )
         writer.writeheader()
@@ -110,14 +110,14 @@ def main() -> None:
             row = {
                 "tile_id": tile_id,
                 "split": a11[tile_id]["split"],
-                "A12_representation_stability_class": a11[tile_id]["A12_representation_stability_class"],
+                "A12_sensitivity_class": a11[tile_id]["A12_sensitivity_class"],
                 "A22_reconstruction_reliability_class": a21[tile_id]["A22_reconstruction_reliability_class"],
-                "A32_spatial_coverage_class": a31[tile_id]["A32_spatial_coverage_class"],
-                "A42_noise_level_class": a41[tile_id]["A42_noise_level_class"],
+                "A32_coverage_class": a31[tile_id]["A32_coverage_class"],
+                "A42_rmse_class": a41[tile_id]["A42_rmse_class"],
             }
             label, reason = classify(row)
-            row["A51_monitoring_usability_class"] = label
-            row["A52_monitoring_usability_reason"] = reason
+            row["A51_data_usability"] = label
+            row["A52_reason_for_usability_class"] = reason
             class_counts[label] += 1
             reason_counts[reason] += 1
             writer.writerow(row)

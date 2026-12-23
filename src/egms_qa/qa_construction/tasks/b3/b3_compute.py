@@ -1,12 +1,12 @@
 """Compute the EGMS-QA B3 velocity-tail family table.
 
 B3 contains:
-  - B31_velocity_p10_mm_yr: sinking-side velocity tail.
-  - B32_velocity_p90_mm_yr: upper-side velocity tail.
-  - B33_vel_abs_p90_mm_yr: absolute velocity tail.
-  - B34_uplift_protected_direction: uplift/non-uplift direction.
-  - B35_worst_point_significance: local worst-point significance band.
-  - B36_european_velocity_typicality: European velocity typicality band.
+  - B31_10th_percentile_of_mp_velocity_mm_yr: sinking-side velocity tail.
+  - B32_90th_percentile_of_mp_velocity_mm_yr: upper-side velocity tail.
+  - B33_90th_percentile_of_absolute_mp_velocity_mm_yr: absolute velocity tail.
+  - B34_direction_of_larger_velocity_tail: uplift/non-uplift direction.
+  - B35_velocity_tail_quintile_class: local worst-point significance band.
+  - B36_velocity_tail_z_score_class: European velocity typicality band.
 """
 from __future__ import annotations
 
@@ -61,12 +61,12 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
     return {
         "tile_id": str(tile_id),
         "split": str(split),
-        "B31_velocity_p10_mm_yr": p10,
-        "B32_velocity_p90_mm_yr": p90,
-        "B33_vel_abs_p90_mm_yr": vel_abs_p90,
-        "B34_uplift_protected_direction": _direction_from_tails(p10, p90),
-        "B35_worst_point_significance": _worst_point_significance(vel_abs_p90),
-        "B36_european_velocity_typicality": _velocity_typicality(vel_abs_p90),
+        "B31_10th_percentile_of_mp_velocity_mm_yr": p10,
+        "B32_90th_percentile_of_mp_velocity_mm_yr": p90,
+        "B33_90th_percentile_of_absolute_mp_velocity_mm_yr": vel_abs_p90,
+        "B34_direction_of_larger_velocity_tail": _direction_from_tails(p10, p90),
+        "B35_velocity_tail_quintile_class": _worst_point_significance(vel_abs_p90),
+        "B36_velocity_tail_z_score_class": _velocity_typicality(vel_abs_p90),
     }
 
 
@@ -90,10 +90,10 @@ def main() -> None:
     df.to_csv(out_path, index=False)
     print(f"wrote {out_path}")
     print(f"n_tiles={len(df)}")
-    for col in ["B31_velocity_p10_mm_yr", "B32_velocity_p90_mm_yr", "B33_vel_abs_p90_mm_yr"]:
+    for col in ["B31_10th_percentile_of_mp_velocity_mm_yr", "B32_90th_percentile_of_mp_velocity_mm_yr", "B33_90th_percentile_of_absolute_mp_velocity_mm_yr"]:
         print(f"\n[{col}]")
         print(df[col].describe(percentiles=[0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_string())
-    for col in ["B34_uplift_protected_direction", "B35_worst_point_significance", "B36_european_velocity_typicality"]:
+    for col in ["B34_direction_of_larger_velocity_tail", "B35_velocity_tail_quintile_class", "B36_velocity_tail_z_score_class"]:
         print(f"\n[{col}]")
         print(df[col].value_counts().to_string())
 

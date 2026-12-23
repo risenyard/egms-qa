@@ -27,7 +27,7 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
     return {
         "tile_id": str(tile_id),
         "split": str(split),
-        "B51_seasonality_p90": value,
+        "B51_90th_percentile_of_mp_seasonal_amplitude_mm": value,
     }
 
 
@@ -51,7 +51,7 @@ def main() -> None:
     df.to_csv(out_path, index=False)
     print(f"wrote {out_path}")
     print(f"n_tiles={len(df)}")
-    print(df["B51_seasonality_p90"].describe(percentiles=[0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_string())
+    print(df["B51_90th_percentile_of_mp_seasonal_amplitude_mm"].describe(percentiles=[0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_string())
 
 
 if __name__ == "__main__":

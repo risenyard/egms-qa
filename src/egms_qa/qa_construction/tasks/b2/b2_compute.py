@@ -1,8 +1,8 @@
 """Compute the EGMS-QA B2 mean-velocity family table.
 
 B2 contains:
-  - B21_mean_velocity_mm_yr: tile mean of point-level mean_velocity.
-  - B22_mean_subsidence_intensity_band: European relative intensity band.
+  - B21_mean_vertical_velocity_mm_yr: tile mean of point-level mean_velocity.
+  - B22_mean_subsidence_class: European relative intensity band.
 
 The B22 uplift override uses the same uplift-protected direction rule as B34.
 """
@@ -53,9 +53,9 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
     return {
         "tile_id": str(tile_id),
         "split": str(split),
-        "B21_mean_velocity_mm_yr": mean_velocity,
-        "B34_uplift_protected_direction": direction,
-        "B22_mean_subsidence_intensity_band": _intensity_band(mean_velocity, direction),
+        "B21_mean_vertical_velocity_mm_yr": mean_velocity,
+        "B34_direction_of_larger_velocity_tail": direction,
+        "B22_mean_subsidence_class": _intensity_band(mean_velocity, direction),
     }
 
 
@@ -79,8 +79,8 @@ def main() -> None:
     df.to_csv(out_path, index=False)
     print(f"wrote {out_path}")
     print(f"n_tiles={len(df)}")
-    print(df["B21_mean_velocity_mm_yr"].describe(percentiles=[0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_string())
-    print(df["B22_mean_subsidence_intensity_band"].value_counts().to_string())
+    print(df["B21_mean_vertical_velocity_mm_yr"].describe(percentiles=[0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_string())
+    print(df["B22_mean_subsidence_class"].value_counts().to_string())
 
 
 if __name__ == "__main__":

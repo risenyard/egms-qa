@@ -18,22 +18,22 @@ C5 combines overall motion and local spatial evidence. It reads [B61 monitoring 
 C51:
 
 ```text
-if B61_monitoring_trigger == no:
-    C51_monitoring_priority = none
-elif C33_deformation_front_strength_class == very_sharp:
-    C51_monitoring_priority = high
+if B61_extreme_velocity_or_acceleration_flag == no:
+    C51_combined_extreme_motion_and_differential_velocity_level = none
+elif C33_differential_velocity_class == very_sharp:
+    C51_combined_extreme_motion_and_differential_velocity_level = high
 else:
-    C51_monitoring_priority = standard
+    C51_combined_extreme_motion_and_differential_velocity_level = standard
 ```
 
 C52:
 
 ```text
-if B22_mean_subsidence_intensity_band in {low, low_mid}
-and B35_worst_point_significance in {high, very_high}:
-    C52_hidden_local_risk = yes
+if B22_mean_subsidence_class in {low, low_mid}
+and B35_velocity_tail_quintile_class in {high, very_high}:
+    C52_high_local_velocity_under_low_mean_subsidence = yes
 else:
-    C52_hidden_local_risk = no
+    C52_high_local_velocity_under_low_mean_subsidence = no
 ```
 
 ## Results

@@ -58,8 +58,8 @@ def main() -> None:
             fieldnames=[
                 "tile_id",
                 "split",
-                "A41_median_rmse_mm",
-                "A42_noise_level_class",
+                "A41_median_mp_rmse_mm",
+                "A42_rmse_class",
             ],
         )
         writer.writeheader()
@@ -77,8 +77,8 @@ def main() -> None:
             writer.writerow({
                 "tile_id": str(row.tile_id),
                 "split": str(row.split),
-                "A41_median_rmse_mm": f"{median_rmse:.6f}",
-                "A42_noise_level_class": label,
+                "A41_median_mp_rmse_mm": f"{median_rmse:.6f}",
+                "A42_rmse_class": label,
             })
             if args.log_every and ((i + 1) % args.log_every == 0 or i + 1 == len(manifest)):
                 dt = time.monotonic() - t0
@@ -87,8 +87,8 @@ def main() -> None:
     summary = {
         "task": "A41",
         "n_tiles": int(len(manifest)),
-        "scalar": "A41_median_rmse_mm",
-        "label": "A42_noise_level_class",
+        "scalar": "A41_median_mp_rmse_mm",
+        "label": "A42_rmse_class",
         "class_counts": dict(class_counts),
         "output": str(out_path),
     }

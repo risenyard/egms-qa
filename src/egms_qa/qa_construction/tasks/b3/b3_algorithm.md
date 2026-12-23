@@ -20,9 +20,9 @@ B3 describes the slow and fast ends of the point-velocity distribution in a tile
 ### Targets
 
 ```text
-B31_velocity_p10_mm_yr = percentile(point mean_velocity, 10)
-B32_velocity_p90_mm_yr = percentile(point mean_velocity, 90)
-B33_vel_abs_p90_mm_yr = percentile(abs(point mean_velocity), 90)
+B31_10th_percentile_of_mp_velocity_mm_yr = percentile(point mean_velocity, 10)
+B32_90th_percentile_of_mp_velocity_mm_yr = percentile(point mean_velocity, 90)
+B33_90th_percentile_of_absolute_mp_velocity_mm_yr = percentile(abs(point mean_velocity), 90)
 ```
 
 B31 captures the sinking-side tail. B32 captures the upper-side tail. B33 captures local absolute motion strength.
@@ -32,15 +32,15 @@ B31 captures the sinking-side tail. B32 captures the upper-side tail. B33 captur
 Uplift-protected direction:
 
 ```text
-B34_uplift_protected_direction = uplift
-    if B32_velocity_p90_mm_yr > abs(B31_velocity_p10_mm_yr)
+B34_direction_of_larger_velocity_tail = uplift
+    if B32_90th_percentile_of_mp_velocity_mm_yr > abs(B31_10th_percentile_of_mp_velocity_mm_yr)
     else non_uplift
 ```
 
 B35 motion-strength class (stored as `worst_point_significance`):
 
 ```text
-B35_worst_point_significance =
+B35_velocity_tail_quintile_class =
     very_low   if B33 < 1.5
     low        if 1.5 <= B33 < 1.9
     moderate   if 1.9 <= B33 < 2.24
@@ -55,7 +55,7 @@ point-specific uncertainty ratio.
 B36 European reference class:
 
 ```text
-B36_european_velocity_typicality =
+B36_velocity_tail_z_score_class =
     low       if B33 <= 1.367
     typ_low   if 1.367 < B33 <= 2.075
     typ_high  if 2.075 < B33 <= 3.149

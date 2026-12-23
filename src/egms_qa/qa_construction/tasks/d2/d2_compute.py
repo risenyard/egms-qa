@@ -1,10 +1,10 @@
 """Compute EGMS-QA D2 seasonal-phase family targets.
 
 Current targets:
-  - D21_dominant_seasonal_peak
-  - D22_phase_coherence
-  - D23_phase_dispersion_days
-  - D24_seasonal_amplitude_change_mm
+  - D21_season_of_annual_maximum
+  - D22_seasonal_phase_agreement
+  - D23_spread_of_seasonal_peak_timing_days
+  - D24_change_in_seasonal_amplitude_mm
 
 D21-D24 use the public, standard annual-harmonic idea rather than a custom
 time-series classifier. For every point in a tile, linearly detrend the
@@ -298,9 +298,9 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
         "D21_raw_peak_phase_fraction": peak_phase,
         "D21_raw_peak_day_of_year": peak_day,
         "D21_raw_peak_season": peak_season,
-        "D22_phase_coherence": coherence,
-        "D23_phase_dispersion_days": dispersion,
-        "D24_seasonal_amplitude_change_mm": d24_delta,
+        "D22_seasonal_phase_agreement": coherence,
+        "D23_spread_of_seasonal_peak_timing_days": dispersion,
+        "D24_change_in_seasonal_amplitude_mm": d24_delta,
         "D22_valid_phase_point_count": valid_points,
         "D22_median_annual_amplitude_mm": median_amp,
         "D24_valid_amplitude_point_count": d24_valid,
@@ -314,18 +314,18 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
 def _plot_distribution(df: pd.DataFrame, out_path: Path) -> None:
     fig, axes = plt.subplots(2, 2, figsize=(12, 8), constrained_layout=True)
     axes = axes.ravel()
-    axes[0].hist(df["D22_phase_coherence"].dropna(), bins=60, color="#4c78a8")
+    axes[0].hist(df["D22_seasonal_phase_agreement"].dropna(), bins=60, color="#4c78a8")
     axes[0].set_xlabel("D22 phase coherence")
     axes[0].set_ylabel("tiles")
     axes[0].set_xlim(0, 1)
 
-    axes[1].hist(df["D23_phase_dispersion_days"].dropna(), bins=60, color="#f58518")
+    axes[1].hist(df["D23_spread_of_seasonal_peak_timing_days"].dropna(), bins=60, color="#f58518")
     axes[1].set_xlabel("D23 phase dispersion (days)")
     axes[1].set_ylabel("tiles")
 
     axes[2].scatter(
-        df["D22_phase_coherence"],
-        df["D23_phase_dispersion_days"],
+        df["D22_seasonal_phase_agreement"],
+        df["D23_spread_of_seasonal_peak_timing_days"],
         s=7,
         alpha=0.35,
         color="#4c78a8",
@@ -333,7 +333,7 @@ def _plot_distribution(df: pd.DataFrame, out_path: Path) -> None:
     axes[2].set_xlabel("D22 phase coherence")
     axes[2].set_ylabel("D23 dispersion (days)")
 
-    axes[3].hist(df["D24_seasonal_amplitude_change_mm"].dropna(), bins=80, color="#54a24b")
+    axes[3].hist(df["D24_change_in_seasonal_amplitude_mm"].dropna(), bins=80, color="#54a24b")
     axes[3].axvline(0.0, color="#222222", linewidth=1)
     axes[3].set_xlabel("D24 seasonal amplitude change (mm)")
     axes[3].set_ylabel("tiles")
@@ -342,9 +342,9 @@ def _plot_distribution(df: pd.DataFrame, out_path: Path) -> None:
 
 
 def _apply_d21_gate(row: object) -> tuple[str, str]:
-    weak = (not np.isfinite(row.B51_seasonality_p90)) or row.B51_seasonality_p90 < D21_B51_MIN
+    weak = (not np.isfinite(row.B51_90th_percentile_of_mp_seasonal_amplitude_mm)) or row.B51_90th_percentile_of_mp_seasonal_amplitude_mm < D21_B51_MIN
     coherence_min = D21_COHERENCE_MIN
-    incoherent = (not np.isfinite(row.D22_phase_coherence)) or row.D22_phase_coherence < coherence_min
+    incoherent = (not np.isfinite(row.D22_seasonal_phase_agreement)) or row.D22_seasonal_phase_agreement < coherence_min
     invalid_phase = str(row.D21_raw_peak_season) == "nan"
     if invalid_phase:
         return "no_clear_seasonal_peak", "invalid_phase"
@@ -360,23 +360,23 @@ def _apply_d21_gate(row: object) -> tuple[str, str]:
 def _add_d21_labels(df_full: pd.DataFrame, b51_table: Path = B51_TABLE) -> pd.DataFrame:
     if not b51_table.exists():
         raise FileNotFoundError(f"Missing B51 table: {b51_table}")
-    b51 = pd.read_csv(b51_table)[["tile_id", "split", "B51_seasonality_p90"]]
+    b51 = pd.read_csv(b51_table)[["tile_id", "split", "B51_90th_percentile_of_mp_seasonal_amplitude_mm"]]
     out = merge_task_tables(df_full, b51, "B5", allow_extra=True)
     labels = [_apply_d21_gate(row) for row in out.itertuples(index=False)]
-    out["D21_dominant_seasonal_peak"] = [x[0] for x in labels]
+    out["D21_season_of_annual_maximum"] = [x[0] for x in labels]
     out["D21_gate_reason"] = [x[1] for x in labels]
     keep = [
         "tile_id",
         "split",
-        "B51_seasonality_p90",
+        "B51_90th_percentile_of_mp_seasonal_amplitude_mm",
         "D21_raw_peak_phase_fraction",
         "D21_raw_peak_day_of_year",
         "D21_raw_peak_season",
-        "D21_dominant_seasonal_peak",
+        "D21_season_of_annual_maximum",
         "D21_gate_reason",
-        "D22_phase_coherence",
-        "D23_phase_dispersion_days",
-        "D24_seasonal_amplitude_change_mm",
+        "D22_seasonal_phase_agreement",
+        "D23_spread_of_seasonal_peak_timing_days",
+        "D24_change_in_seasonal_amplitude_mm",
     ]
     return out[keep].copy()
 
@@ -386,7 +386,7 @@ def _plot_d21_distribution(df: pd.DataFrame, out_path: Path) -> None:
     fig, axes = plt.subplots(2, 2, figsize=(12, 8), constrained_layout=True)
     axes = axes.ravel()
 
-    counts = df["D21_dominant_seasonal_peak"].value_counts().reindex(order).fillna(0)
+    counts = df["D21_season_of_annual_maximum"].value_counts().reindex(order).fillna(0)
     axes[0].bar(counts.index, counts.values, color="#4c78a8")
     axes[0].set_xlabel("D21 final class")
     axes[0].set_ylabel("tiles")
@@ -401,7 +401,7 @@ def _plot_d21_distribution(df: pd.DataFrame, out_path: Path) -> None:
     axes[2].set_xlabel("raw peak day of year")
     axes[2].set_ylabel("tiles")
 
-    axes[3].hist(df["D22_phase_coherence"].dropna(), bins=60, color="#b279a2")
+    axes[3].hist(df["D22_seasonal_phase_agreement"].dropna(), bins=60, color="#b279a2")
     axes[3].axvline(D21_COHERENCE_MIN, color="#e45756", linewidth=2, label="D21 gate")
     axes[3].set_xlabel("D22 phase coherence")
     axes[3].set_ylabel("tiles")
@@ -460,16 +460,16 @@ def main() -> None:
     summary = {
         "n_tiles": int(len(df)),
         "tasks": [
-            "D21_dominant_seasonal_peak",
-            "D22_phase_coherence",
-            "D23_phase_dispersion_days",
-            "D24_seasonal_amplitude_change_mm",
+            "D21_season_of_annual_maximum",
+            "D22_seasonal_phase_agreement",
+            "D23_spread_of_seasonal_peak_timing_days",
+            "D24_change_in_seasonal_amplitude_mm",
         ],
         "formula": {
-            "D21_dominant_seasonal_peak": "raw peak season from angle(sum_i z_i), set to no_clear_seasonal_peak when B51_seasonality_p90 < 1.0 or D22_phase_coherence < 0.20",
-            "D22_phase_coherence": "|sum_i z_i| / (sum_i |z_i| + eps), z_i = annual residual phasor per valid point",
-            "D23_phase_dispersion_days": "sqrt(-2 ln Rbar) / (2pi) * 365.25, Rbar = amplitude-weighted circular resultant after excluding the lowest-amplitude 10% of valid points",
-            "D24_seasonal_amplitude_change_mm": (
+            "D21_season_of_annual_maximum": "raw peak season from angle(sum_i z_i), set to no_clear_seasonal_peak when B51_90th_percentile_of_mp_seasonal_amplitude_mm < 1.0 or D22_seasonal_phase_agreement < 0.20",
+            "D22_seasonal_phase_agreement": "|sum_i z_i| / (sum_i |z_i| + eps), z_i = annual residual phasor per valid point",
+            "D23_spread_of_seasonal_peak_timing_days": "sqrt(-2 ln Rbar) / (2pi) * 365.25, Rbar = amplitude-weighted circular resultant after excluding the lowest-amplitude 10% of valid points",
+            "D24_change_in_seasonal_amplitude_mm": (
                 "median_i(late annual amplitude_i - early annual amplitude_i), "
                 f"with early=stored time_series[:, {time_axis.t_start}:{time_axis.t_start + D24_MID}] "
                 f"and late=stored time_series[:, {time_axis.t_start + D24_MID}:{time_axis.t_end}]"
@@ -479,7 +479,7 @@ def main() -> None:
             "B51_seasonality_p90_min": D21_B51_MIN,
             "D22_phase_coherence_min": D21_COHERENCE_MIN,
         },
-        "d21_class_counts": df["D21_dominant_seasonal_peak"].value_counts().to_dict(),
+        "d21_class_counts": df["D21_season_of_annual_maximum"].value_counts().to_dict(),
         "d21_gate_reason_counts": df["D21_gate_reason"].value_counts().to_dict(),
         "d21_raw_peak_season_counts": df["D21_raw_peak_season"].value_counts().to_dict(),
         "time_window": {
@@ -498,9 +498,9 @@ def main() -> None:
         },
         "score_summary": df_full[
             [
-                "D22_phase_coherence",
-                "D23_phase_dispersion_days",
-                "D24_seasonal_amplitude_change_mm",
+                "D22_seasonal_phase_agreement",
+                "D23_spread_of_seasonal_peak_timing_days",
+                "D24_change_in_seasonal_amplitude_mm",
                 "D22_valid_phase_point_count",
                 "D22_median_annual_amplitude_mm",
                 "D24_valid_amplitude_point_count",
@@ -524,13 +524,13 @@ def main() -> None:
     print("D21 raw peak season counts")
     print(df["D21_raw_peak_season"].value_counts().to_string())
     print("D21 final class counts")
-    print(df["D21_dominant_seasonal_peak"].value_counts().to_string())
+    print(df["D21_season_of_annual_maximum"].value_counts().to_string())
     print("D21 gate reason counts")
     print(df["D21_gate_reason"].value_counts().to_string())
     print(df_full[[
-        "D22_phase_coherence",
-        "D23_phase_dispersion_days",
-        "D24_seasonal_amplitude_change_mm",
+        "D22_seasonal_phase_agreement",
+        "D23_spread_of_seasonal_peak_timing_days",
+        "D24_change_in_seasonal_amplitude_mm",
         "D22_median_annual_amplitude_mm",
     ]].describe(
         percentiles=[0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99]

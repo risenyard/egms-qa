@@ -262,7 +262,7 @@ def _final_one(row: tuple[str, str, str], threshold: float) -> dict[str, object]
         "split": split,
         "valid_bin_count_8x8": int(valid_bins),
         "fast_tail_bin_count": int(fast_bins),
-        "C41_fast_tail_bin_fraction": fraction,
+        "C41_fraction_of_high_velocity_cells": fraction,
     }
 
 
@@ -297,9 +297,9 @@ def run_final(args: argparse.Namespace) -> None:
         records = list(ex.map(worker, rows, chunksize=args.chunksize))
 
     df = pd.DataFrame.from_records(records)
-    df["C42_fast_tail_extent_class"] = [
+    df["C42_high_velocity_cell_extent_class"] = [
         _extent_class(float(frac), int(n_fast))
-        for frac, n_fast in zip(df["C41_fast_tail_bin_fraction"], df["fast_tail_bin_count"])
+        for frac, n_fast in zip(df["C41_fraction_of_high_velocity_cells"], df["fast_tail_bin_count"])
     ]
     df["T_fast_bin_abs_velocity_p90_mm_yr"] = threshold
     df.to_csv(out_dir / "c4_final_table.csv", index=False)
@@ -312,23 +312,23 @@ def run_final(args: argparse.Namespace) -> None:
         "C42_rule": {
             "none": "fast_tail_bin_count = 0",
             "sparse": "fast_tail_bin_count in [1, 2]",
-            "localized": "fast_tail_bin_count >= 3 and C41_fast_tail_bin_fraction < 0.25",
-            "extensive": "fast_tail_bin_count >= 3 and C41_fast_tail_bin_fraction >= 0.25",
+            "localized": "fast_tail_bin_count >= 3 and C41_fraction_of_high_velocity_cells < 0.25",
+            "extensive": "fast_tail_bin_count >= 3 and C41_fraction_of_high_velocity_cells >= 0.25",
         },
         "C41_quantiles": _quantiles(
-            df["C41_fast_tail_bin_fraction"].to_numpy(dtype=np.float64),
+            df["C41_fraction_of_high_velocity_cells"].to_numpy(dtype=np.float64),
             [0, 1, 5, 10, 25, 50, 75, 90, 95, 99, 100],
         ),
         "C42_counts": {
-            str(k): int(v) for k, v in df["C42_fast_tail_extent_class"].value_counts().items()
+            str(k): int(v) for k, v in df["C42_high_velocity_cell_extent_class"].value_counts().items()
         },
     }
     with (out_dir / "c4_final_summary.json").open("w") as f:
         json.dump(summary, f, indent=2, sort_keys=True)
 
     print(f"[final] wrote {out_dir / 'c4_final_table.csv'}", flush=True)
-    print(df["C41_fast_tail_bin_fraction"].describe(percentiles=[0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99]).to_string(), flush=True)
-    print(df["C42_fast_tail_extent_class"].value_counts().to_string(), flush=True)
+    print(df["C41_fraction_of_high_velocity_cells"].describe(percentiles=[0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99]).to_string(), flush=True)
+    print(df["C42_high_velocity_cell_extent_class"].value_counts().to_string(), flush=True)
 
 
 def build_parser() -> argparse.ArgumentParser:

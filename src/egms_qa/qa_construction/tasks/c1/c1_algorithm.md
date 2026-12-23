@@ -27,7 +27,7 @@ point_motion_snr = abs(point mean_velocity) / (point rmse + eps)
 For each tile:
 
 ```text
-C11_noise_aware_moving_fraction =
+C11_fraction_of_moving_mps =
     count(point_motion_snr >= 1.0) / total_points
 ```
 
@@ -41,7 +41,7 @@ C13 locates the strongest bin by bin-level average velocity magnitude:
 3. Keep bins with at least 5 finite points.
 4. For each valid bin:
    bin_mean_abs_velocity = mean(abs(point mean_velocity))
-5. C13_moving_bin_location = bin with the largest bin_mean_abs_velocity.
+5. C13_cell_with_largest_mean_absolute_velocity = bin with the largest bin_mean_abs_velocity.
 ```
 
 Ties are resolved by larger valid point count, then by bin order. The location

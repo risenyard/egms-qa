@@ -21,40 +21,40 @@ from egms_qa.paths import OUTPUTS_DIR, TASKS_DIR
 from egms_qa.qa_construction.tables import align_family_to_base, read_family
 
 SOURCES = [
-    ("s2", ["S21_local_isolation_score"]),
-    ("a4", ["A41_median_rmse_mm"]),
-    ("b3", ["B33_vel_abs_p90_mm_yr"]),
-    ("b4", ["B41_acc_abs_p90"]),
-    ("b5", ["B51_seasonality_p90"]),
-    ("c1", ["C11_noise_aware_moving_fraction"]),
-    ("c2", ["C21_spatial_concentration_score"]),
-    ("c3", ["C31_deformation_front_strength_mm_yr"]),
-    ("c4", ["C41_fast_tail_bin_fraction"]),
-    ("d1", ["D12_curvature_strength", "D13_changepoint_strength"]),
-    ("d2", ["D22_phase_coherence"]),
-    ("d3", ["D31_motion_intensification_mm_yr2"]),
+    ("s2", ["S21_representation_isolation"]),
+    ("a4", ["A41_median_mp_rmse_mm"]),
+    ("b3", ["B33_90th_percentile_of_absolute_mp_velocity_mm_yr"]),
+    ("b4", ["B41_90th_percentile_of_absolute_mp_acceleration_mm_yr2"]),
+    ("b5", ["B51_90th_percentile_of_mp_seasonal_amplitude_mm"]),
+    ("c1", ["C11_fraction_of_moving_mps"]),
+    ("c2", ["C21_concentration_of_motion_across_cells"]),
+    ("c3", ["C31_differential_velocity_between_adjacent_cells_mm_yr"]),
+    ("c4", ["C41_fraction_of_high_velocity_cells"]),
+    ("d1", ["D12_quadratic_trend_strength", "D13_breakpoint_strength"]),
+    ("d2", ["D22_seasonal_phase_agreement"]),
+    ("d3", ["D31_median_acceleration_along_motion_direction_mm_yr2"]),
 ]
 
 AXES = {
-    "quality": ["A41_median_rmse_mm"],
-    "motion": ["B33_vel_abs_p90_mm_yr", "B41_acc_abs_p90", "B51_seasonality_p90"],
+    "quality": ["A41_median_mp_rmse_mm"],
+    "motion": ["B33_90th_percentile_of_absolute_mp_velocity_mm_yr", "B41_90th_percentile_of_absolute_mp_acceleration_mm_yr2", "B51_90th_percentile_of_mp_seasonal_amplitude_mm"],
     "spatial": [
-        "C11_noise_aware_moving_fraction",
-        "C21_spatial_concentration_score",
-        "C31_deformation_front_strength_mm_yr",
-        "C41_fast_tail_bin_fraction",
+        "C11_fraction_of_moving_mps",
+        "C21_concentration_of_motion_across_cells",
+        "C31_differential_velocity_between_adjacent_cells_mm_yr",
+        "C41_fraction_of_high_velocity_cells",
     ],
     "temporal": [
-        "D12_curvature_strength",
-        "D13_changepoint_strength",
-        "D22_phase_coherence",
-        "D31_motion_intensification_mm_yr2",
+        "D12_quadratic_trend_strength",
+        "D13_breakpoint_strength",
+        "D22_seasonal_phase_agreement",
+        "D31_median_acceleration_along_motion_direction_mm_yr2",
     ],
 }
 
-S31_COL = "S31_representation_monitoring_rarity_gap_p"
-S32_COL = "S32_representation_monitoring_rarity_relation"
-S33_COL = "S33_monitoring_distinctive_dimension"
+S31_COL = "S31_gap_between_representation_and_monitoring_rarity"
+S32_COL = "S32_rarity_gap_class"
+S33_COL = "S33_most_unusual_monitoring_group"
 
 S32_CLASS_ORDER = [
     "strong_monitoring_excess",
@@ -108,9 +108,9 @@ def train_percentile_p99(values: np.ndarray, train_mask: np.ndarray) -> np.ndarr
 def _rank_axes(df: pd.DataFrame, reference: pd.DataFrame) -> pd.DataFrame:
     train = reference["split"].eq("train")
     work = df.copy()
-    s21 = work["S21_local_isolation_score"].to_numpy(dtype=float)
+    s21 = work["S21_representation_isolation"].to_numpy(dtype=float)
     work["embedding_rarity_p"] = 99.0 * empirical_percentile(
-        s21, reference.loc[train, "S21_local_isolation_score"].to_numpy(dtype=float))
+        s21, reference.loc[train, "S21_representation_isolation"].to_numpy(dtype=float))
     axis_cols = []
     for axis_name, cols in AXES.items():
         p_cols = []

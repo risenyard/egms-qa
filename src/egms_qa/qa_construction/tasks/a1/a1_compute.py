@@ -210,7 +210,7 @@ def main() -> None:
                     "seed": int(seed),
                     "n_subsample_points": int(len(idx)),
                     "summary_cosine": summary_cosine,
-                    "A11_global_angular_drift": drift,
+                    "A11_sensitivity_of_summary_token_to_mp_subsampling": drift,
                     "A11_global_stability": float(1.0 - drift) if np.isfinite(drift) else float("nan"),
                 })
 
@@ -226,9 +226,9 @@ def main() -> None:
         .agg(
             summary_cosine_mean=("summary_cosine", "mean"),
             summary_cosine_min=("summary_cosine", "min"),
-            A11_global_angular_drift=("A11_global_angular_drift", "mean"),
-            A11_global_angular_drift_p50=("A11_global_angular_drift", "median"),
-            A11_global_angular_drift_max=("A11_global_angular_drift", "max"),
+            A11_sensitivity_of_summary_token_to_mp_subsampling=("A11_sensitivity_of_summary_token_to_mp_subsampling", "mean"),
+            A11_global_angular_drift_p50=("A11_sensitivity_of_summary_token_to_mp_subsampling", "median"),
+            A11_global_angular_drift_max=("A11_sensitivity_of_summary_token_to_mp_subsampling", "max"),
             A11_global_stability=("A11_global_stability", "mean"),
         )
     )
@@ -238,7 +238,7 @@ def main() -> None:
     summary = {
         "task": "A11",
         "method": "severe global representation instability under point subsampling",
-        "target": "A11_global_angular_drift",
+        "target": "A11_sensitivity_of_summary_token_to_mp_subsampling",
         "target_type": "continuous_regression",
         "target_definition": "mean over seeds of arccos(cosine(summary_full, summary_20pct_subsample)) / pi; lower is more stable.",
         "sample_tiles_total": int(len(all_chosen)),
@@ -252,7 +252,7 @@ def main() -> None:
         "token_cache_checkpoint_sha256": token_metadata.get("input_sha256", {}).get("checkpoint"),
         "coord_scale": model_config["coord_scale_m"],
         "metric_diagnostics": {
-            "A11_global_angular_drift": metric_summary(tile["A11_global_angular_drift"].to_numpy(dtype=float)),
+            "A11_sensitivity_of_summary_token_to_mp_subsampling": metric_summary(tile["A11_sensitivity_of_summary_token_to_mp_subsampling"].to_numpy(dtype=float)),
             "A11_global_stability": metric_summary(tile["A11_global_stability"].to_numpy(dtype=float)),
             "summary_cosine_mean": metric_summary(tile["summary_cosine_mean"].to_numpy(dtype=float)),
         },

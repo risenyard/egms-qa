@@ -30,8 +30,8 @@ mask_end   = 191  # exclusive; hide stored indices 103 through 190
 5. Run the frozen encoder and compute error only on masked finite positions:
 
 ```text
-A21_masked_global_mse_z = mean((recon_z - target_z)^2)
-A21_masked_global_rmse_mm = sqrt(A21_masked_global_mse_z) * normalization_std
+A21_masked_reconstruction_error = mean((recon_z - target_z)^2)
+A21_masked_global_rmse_mm = sqrt(A21_masked_reconstruction_error) * normalization_std
 ```
 
 ### A22 reliability classes

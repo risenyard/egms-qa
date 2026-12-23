@@ -3,13 +3,13 @@
 D4 summarizes which temporal process is dominant at tile level.
 
 Delivered targets:
-  - D41_temporal_dominant_process
-  - D42_temporal_evolution_archetype
+  - D41_dominant_temporal_component
+  - D42_temporal_behavior_class
 
 Inputs are existing B-family primitive strengths:
-  - trend strength: B33_vel_abs_p90_mm_yr
-  - seasonal strength: B51_seasonality_p90
-  - acceleration strength: B41_acc_abs_p90
+  - trend strength: B33_90th_percentile_of_absolute_mp_velocity_mm_yr
+  - seasonal strength: B51_90th_percentile_of_mp_seasonal_amplitude_mm
+  - acceleration strength: B41_90th_percentile_of_absolute_mp_acceleration_mm_yr2
 
 Because these inputs have different units, D41 compares their train-fitted
 corpus percentile ranks rather than their raw values.
@@ -47,9 +47,9 @@ QUIET_TOP_RANK_MAX = 0.30
 DOMINANCE_MARGIN_MIN = 0.15
 
 BASE_INPUTS = {
-    "trend": "B33_vel_abs_p90_mm_yr",
-    "seasonal": "B51_seasonality_p90",
-    "acceleration": "B41_acc_abs_p90",
+    "trend": "B33_90th_percentile_of_absolute_mp_velocity_mm_yr",
+    "seasonal": "B51_90th_percentile_of_mp_seasonal_amplitude_mm",
+    "acceleration": "B41_90th_percentile_of_absolute_mp_acceleration_mm_yr2",
 }
 CLASS_ORDER = [
     "low_activity",
@@ -99,7 +99,7 @@ def _top_two_process_pair(row: pd.Series) -> str:
 
 
 def _d42_archetype(row: pd.Series) -> str:
-    d41 = row["D41_temporal_dominant_process"]
+    d41 = row["D41_dominant_temporal_component"]
 
     if d41 == "low_activity":
         return "low_activity"
@@ -113,13 +113,13 @@ def _d42_archetype(row: pd.Series) -> str:
         return "regime_change_trend_dominated"
 
     if d41 == "seasonal_dominant":
-        peak = row["D21_dominant_seasonal_peak"]
+        peak = row["D21_season_of_annual_maximum"]
         if isinstance(peak, str) and peak != "no_clear_seasonal_peak":
             return "coherent_seasonal_dominated"
         return "incoherent_seasonal_dominated"
 
     if d41 == "acceleration_dominant":
-        d31 = row["D31_motion_intensification_mm_yr2"]
+        d31 = row["D31_median_acceleration_along_motion_direction_mm_yr2"]
         if not np.isfinite(d31) or d31 == 0:
             return "uncertain_direction_acceleration_dominated"
         if d31 > 0:
@@ -154,7 +154,7 @@ def _plot_distribution(df: pd.DataFrame, out_path: Path) -> None:
     fig, axes = plt.subplots(2, 3, figsize=(18, 9), constrained_layout=True)
 
     ax = axes[0, 0]
-    counts = df["D41_temporal_dominant_process"].value_counts().reindex(CLASS_ORDER).fillna(0)
+    counts = df["D41_dominant_temporal_component"].value_counts().reindex(CLASS_ORDER).fillna(0)
     ax.barh(counts.index, counts.values, color=["#9d9d9d", "#4c78a8", "#54a24b", "#f58518", "#b279a2"])
     ax.set_xlabel("tiles")
     ax.set_ylabel("D41 class")
@@ -179,7 +179,7 @@ def _plot_distribution(df: pd.DataFrame, out_path: Path) -> None:
 
     ax = axes[0, 2]
     d42_counts = (
-        df["D42_temporal_evolution_archetype"].value_counts().reindex(D42_CLASS_ORDER).fillna(0)
+        df["D42_temporal_behavior_class"].value_counts().reindex(D42_CLASS_ORDER).fillna(0)
     )
     ax.barh(d42_counts.index, d42_counts.values, color="#72b7b2")
     ax.set_xlabel("tiles")
@@ -187,7 +187,7 @@ def _plot_distribution(df: pd.DataFrame, out_path: Path) -> None:
 
     ax = axes[1, 2]
     pair_counts = (
-        df.loc[df["D41_temporal_dominant_process"] == "mixed", "D42_temporal_evolution_archetype"]
+        df.loc[df["D41_dominant_temporal_component"] == "mixed", "D42_temporal_behavior_class"]
         .value_counts()
         .reindex(["trend_seasonal_mixed", "trend_acceleration_mixed", "seasonal_acceleration_mixed"])
         .fillna(0)
@@ -216,8 +216,8 @@ def main() -> None:
     b4 = pd.read_csv(args.b4_table)[["tile_id", "split", BASE_INPUTS["acceleration"]]]
     b5 = pd.read_csv(args.b5_table)[["tile_id", "split", BASE_INPUTS["seasonal"]]]
     d1 = pd.read_csv(args.d1_table)[["tile_id", "split", "D11_long_term_trend_shape"]]
-    d2 = pd.read_csv(args.d2_table)[["tile_id", "split", "D21_dominant_seasonal_peak"]]
-    d3 = pd.read_csv(args.d3_table)[["tile_id", "split", "D31_motion_intensification_mm_yr2"]]
+    d2 = pd.read_csv(args.d2_table)[["tile_id", "split", "D21_season_of_annual_maximum"]]
+    d3 = pd.read_csv(args.d3_table)[["tile_id", "split", "D31_median_acceleration_along_motion_direction_mm_yr2"]]
     df = b3
     for name, table in (("B4", b4), ("B5", b5), ("D1", d1), ("D2", d2), ("D3", d3)):
         df = merge_task_tables(df, table, name)
@@ -235,7 +235,7 @@ def main() -> None:
     df["D41_top_rank"] = ranks[np.arange(len(df)), order[:, 0]]
     df["D41_second_rank"] = ranks[np.arange(len(df)), order[:, 1]]
     df["D41_dominance_margin"] = df["D41_top_rank"] - df["D41_second_rank"]
-    df["D41_temporal_dominant_process"] = [
+    df["D41_dominant_temporal_component"] = [
         _classify(process, top, margin)
         for process, top, margin in zip(
             df["D41_top_process_candidate"],
@@ -243,13 +243,13 @@ def main() -> None:
             df["D41_dominance_margin"],
         )
     ]
-    df["D42_temporal_evolution_archetype"] = df.apply(_d42_archetype, axis=1)
+    df["D42_temporal_behavior_class"] = df.apply(_d42_archetype, axis=1)
 
     final_cols = [
         "tile_id",
         "split",
-        "D41_temporal_dominant_process",
-        "D42_temporal_evolution_archetype",
+        "D41_dominant_temporal_component",
+        "D42_temporal_behavior_class",
         "D41_trend_rank",
         "D41_seasonal_rank",
         "D41_acceleration_rank",
@@ -258,8 +258,8 @@ def main() -> None:
         "D41_second_rank",
         "D41_dominance_margin",
         "D11_long_term_trend_shape",
-        "D21_dominant_seasonal_peak",
-        "D31_motion_intensification_mm_yr2",
+        "D21_season_of_annual_maximum",
+        "D31_median_acceleration_along_motion_direction_mm_yr2",
         BASE_INPUTS["trend"],
         BASE_INPUTS["seasonal"],
         BASE_INPUTS["acceleration"],
@@ -286,7 +286,7 @@ def main() -> None:
     ]
     summary = {
         "n_tiles": int(len(final)),
-        "tasks": ["D41_temporal_dominant_process", "D42_temporal_evolution_archetype"],
+        "tasks": ["D41_dominant_temporal_component", "D42_temporal_behavior_class"],
         "base_inputs": BASE_INPUTS,
         "rank_method": "reference-training empirical percentile rank applied to target tiles",
         "rank_fit_split": "train",
@@ -307,14 +307,14 @@ def main() -> None:
             "mixed": "unordered top-two pair among D41 trend/seasonal/acceleration ranks",
         },
         "class_order": CLASS_ORDER,
-        "D41_class_counts": final["D41_temporal_dominant_process"]
+        "D41_class_counts": final["D41_dominant_temporal_component"]
         .value_counts()
         .reindex(CLASS_ORDER)
         .fillna(0)
         .astype(int)
         .to_dict(),
         "D42_class_order": D42_CLASS_ORDER,
-        "D42_class_counts": final["D42_temporal_evolution_archetype"]
+        "D42_class_counts": final["D42_temporal_behavior_class"]
         .value_counts()
         .reindex(D42_CLASS_ORDER)
         .fillna(0)
@@ -333,9 +333,9 @@ def main() -> None:
     print(f"wrote {summary_path}")
     print(f"wrote {plot_path}")
     print("D41")
-    print(final["D41_temporal_dominant_process"].value_counts().reindex(CLASS_ORDER).fillna(0).astype(int).to_string())
+    print(final["D41_dominant_temporal_component"].value_counts().reindex(CLASS_ORDER).fillna(0).astype(int).to_string())
     print("D42")
-    print(final["D42_temporal_evolution_archetype"].value_counts().reindex(D42_CLASS_ORDER).fillna(0).astype(int).to_string())
+    print(final["D42_temporal_behavior_class"].value_counts().reindex(D42_CLASS_ORDER).fillna(0).astype(int).to_string())
     print(final[score_cols].describe(
         percentiles=[0.01, 0.05, 0.1, 0.2, 0.25, 0.3, 0.5, 0.75, 0.9, 0.95, 0.99]
     ).to_string())

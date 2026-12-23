@@ -56,8 +56,8 @@ def main() -> None:
             fieldnames=[
                 "tile_id",
                 "split",
-                "A31_valid_bin_fraction_8x8",
-                "A32_spatial_coverage_class",
+                "A31_fraction_of_occupied_cells",
+                "A32_coverage_class",
             ],
         )
         writer.writeheader()
@@ -68,15 +68,15 @@ def main() -> None:
             writer.writerow({
                 "tile_id": tile_id,
                 "split": split,
-                "A31_valid_bin_fraction_8x8": f"{valid_fraction:.6f}",
-                "A32_spatial_coverage_class": label,
+                "A31_fraction_of_occupied_cells": f"{valid_fraction:.6f}",
+                "A32_coverage_class": label,
             })
 
     summary = {
         "task": "A31",
         "n_tiles": int(counts.shape[0]),
-        "scalar": "A31_valid_bin_fraction_8x8",
-        "label": "A32_spatial_coverage_class",
+        "scalar": "A31_fraction_of_occupied_cells",
+        "label": "A32_coverage_class",
         "class_counts": dict(class_counts),
         "output": str(out_path),
     }

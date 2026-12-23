@@ -26,22 +26,22 @@ def threshold_mask(tile: pd.DataFrame, threshold_pool: str) -> pd.Series:
 
 def add_tail_strata(tile: pd.DataFrame, threshold_pool: str, reference: pd.DataFrame | None = None) -> tuple[pd.DataFrame, dict]:
     tile = tile.copy()
-    drift = tile["A11_global_angular_drift"].astype(float)
+    drift = tile["A11_sensitivity_of_summary_token_to_mp_subsampling"].astype(float)
     fit = tile if reference is None else reference
     pool = threshold_mask(fit, threshold_pool)
     if not pool.any():
         raise ValueError(f"threshold pool {threshold_pool!r} has no rows")
-    threshold_drift = fit.loc[pool, "A11_global_angular_drift"].astype(float)
+    threshold_drift = fit.loc[pool, "A11_sensitivity_of_summary_token_to_mp_subsampling"].astype(float)
     q75, q95, q99 = [float(threshold_drift.quantile(q)) for q in (0.75, 0.95, 0.99)]
     tile["A11_global_drift_deg"] = drift * 180.0
-    tile["A12_representation_stability_class"] = pd.cut(
+    tile["A12_sensitivity_class"] = pd.cut(
         drift,
         bins=[-np.inf, q75, q95, q99, np.inf],
         labels=CLASS_LABELS,
         include_lowest=True,
     ).astype(str)
     counts = (
-        tile["A12_representation_stability_class"]
+        tile["A12_sensitivity_class"]
         .value_counts()
         .reindex(CLASS_LABELS)
         .fillna(0)
@@ -49,7 +49,7 @@ def add_tail_strata(tile: pd.DataFrame, threshold_pool: str, reference: pd.DataF
     )
     class_summary = {
         "scheme": "corpus_relative_tail_strata",
-        "threshold_source": "empirical train-split A11_global_angular_drift percentiles",
+        "threshold_source": "empirical train-split A11_sensitivity_of_summary_token_to_mp_subsampling percentiles",
         "threshold_pool": threshold_pool,
         "threshold_pool_n": int(pool.sum()),
         "thresholds": {
@@ -111,7 +111,7 @@ def main() -> None:
     summary = {
         "task": "A11",
         "n_tiles": int(len(tile)),
-        "target": "A11_global_angular_drift",
+        "target": "A11_sensitivity_of_summary_token_to_mp_subsampling",
         "classification": class_summary,
         "output": str(out_path),
     }

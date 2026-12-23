@@ -85,9 +85,9 @@ def test_failed_command_stops_following_commands(tmp_path):
 
 
 @pytest.mark.parametrize("module,function,column", [
-    ("c1", "_add_moving_extent_class", "C11_noise_aware_moving_fraction"),
-    ("c2", "_add_concentration_class", "C21_spatial_concentration_score"),
-    ("c3", "_add_front_strength_class", "C31_deformation_front_strength_mm_yr"),
+    ("c1", "_add_moving_extent_class", "C11_fraction_of_moving_mps"),
+    ("c2", "_add_concentration_class", "C21_concentration_of_motion_across_cells"),
+    ("c3", "_add_front_strength_class", "C31_differential_velocity_between_adjacent_cells_mm_yr"),
 ])
 def test_spatial_reference_does_not_fit_target_split(module, function, column):
     import importlib

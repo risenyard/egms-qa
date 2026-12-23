@@ -21,8 +21,8 @@ DEFAULT_B3 = TASKS_DIR / "b3/b3_final_table.csv"
 DEFAULT_B6 = TASKS_DIR / "b6/b6_final_table.csv"
 DEFAULT_C3 = TASKS_DIR / "c3/c3_final_table.csv"
 
-C51_COL = "C51_monitoring_priority"
-C52_COL = "C52_hidden_local_risk"
+C51_COL = "C51_combined_extreme_motion_and_differential_velocity_level"
+C52_COL = "C52_high_local_velocity_under_low_mean_subsidence"
 
 
 def read_required(path: Path, columns: list[str]) -> pd.DataFrame:
@@ -36,19 +36,19 @@ def read_required(path: Path, columns: list[str]) -> pd.DataFrame:
 def build_table(b2_path: Path, b3_path: Path, b6_path: Path, c3_path: Path) -> pd.DataFrame:
     b6 = read_required(
         b6_path,
-        ["tile_id", "split", "B61_monitoring_trigger"],
+        ["tile_id", "split", "B61_extreme_velocity_or_acceleration_flag"],
     )
     c3 = read_required(
         c3_path,
-        ["tile_id", "split", "C33_deformation_front_strength_class"],
+        ["tile_id", "split", "C33_differential_velocity_class"],
     )
     b2 = read_required(
         b2_path,
-        ["tile_id", "split", "B22_mean_subsidence_intensity_band"],
+        ["tile_id", "split", "B22_mean_subsidence_class"],
     )
     b3 = read_required(
         b3_path,
-        ["tile_id", "split", "B35_worst_point_significance"],
+        ["tile_id", "split", "B35_velocity_tail_quintile_class"],
     )
 
     out = merge_task_tables(b6, c3, "C3")
@@ -56,13 +56,13 @@ def build_table(b2_path: Path, b3_path: Path, b6_path: Path, c3_path: Path) -> p
     out = merge_task_tables(out, b3, "B3")
 
     out[C51_COL] = "none"
-    triggered = out["B61_monitoring_trigger"].astype(str) == "yes"
-    sharp_front = out["C33_deformation_front_strength_class"].astype(str) == "very_sharp"
+    triggered = out["B61_extreme_velocity_or_acceleration_flag"].astype(str) == "yes"
+    sharp_front = out["C33_differential_velocity_class"].astype(str) == "very_sharp"
     out.loc[triggered & sharp_front, C51_COL] = "high"
     out.loc[triggered & ~sharp_front, C51_COL] = "standard"
 
-    mean_not_high = out["B22_mean_subsidence_intensity_band"].isin(["low", "low_mid"])
-    local_high = out["B35_worst_point_significance"].isin(["high", "very_high"])
+    mean_not_high = out["B22_mean_subsidence_class"].isin(["low", "low_mid"])
+    local_high = out["B35_velocity_tail_quintile_class"].isin(["high", "very_high"])
     out[C52_COL] = "no"
     out.loc[mean_not_high & local_high, C52_COL] = "yes"
 
@@ -70,11 +70,11 @@ def build_table(b2_path: Path, b3_path: Path, b6_path: Path, c3_path: Path) -> p
         [
             "tile_id",
             "split",
-            "B61_monitoring_trigger",
-            "C33_deformation_front_strength_class",
+            "B61_extreme_velocity_or_acceleration_flag",
+            "C33_differential_velocity_class",
             C51_COL,
-            "B22_mean_subsidence_intensity_band",
-            "B35_worst_point_significance",
+            "B22_mean_subsidence_class",
+            "B35_velocity_tail_quintile_class",
             C52_COL,
         ]
     ]

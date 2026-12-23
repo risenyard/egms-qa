@@ -88,7 +88,7 @@ def compute_knn_isolation(
             {
                 "tile_id": tile_ids[global_idx],
                 "split": splits[global_idx],
-                "S21_local_isolation_score": float(np.mean(dist_kept)),
+                "S21_representation_isolation": float(np.mean(dist_kept)),
             }
         )
 
@@ -106,19 +106,19 @@ def reference_isolation(features, meta, reference, k, n_jobs):
     for tile_id, dist, idx in zip(meta["tile_id"], distances, indices):
         self_index = positions.get(str(tile_id))
         values.append(float(np.mean(dist[idx != self_index][:k] if self_index is not None else dist[:k])))
-    return meta.assign(S21_local_isolation_score=values)
+    return meta.assign(S21_representation_isolation=values)
 
 
 def add_s22_rarity(final: pd.DataFrame, train_mask: np.ndarray, reference_values=None) -> tuple[pd.DataFrame, dict[str, float]]:
-    train_values = final.loc[train_mask, "S21_local_isolation_score"].to_numpy(dtype=float) if reference_values is None else np.asarray(reference_values)
+    train_values = final.loc[train_mask, "S21_representation_isolation"].to_numpy(dtype=float) if reference_values is None else np.asarray(reference_values)
     p75, p95, p99 = np.quantile(train_values, [0.75, 0.95, 0.99])
-    values = final["S21_local_isolation_score"].to_numpy(dtype=float)
+    values = final["S21_representation_isolation"].to_numpy(dtype=float)
     labels = np.full(len(final), "common", dtype=object)
     labels[values > p75] = "unusual"
     labels[values > p95] = "rare"
     labels[values > p99] = "extreme"
     out = final.copy()
-    out["S22_representation_rarity_class"] = labels
+    out["S22_representation_isolation_class"] = labels
     thresholds = {
         "common_unusual": float(p75),
         "unusual_rare": float(p95),
@@ -128,12 +128,12 @@ def add_s22_rarity(final: pd.DataFrame, train_mask: np.ndarray, reference_values
 
 
 def summarize(final: pd.DataFrame, train_mask: np.ndarray, out_dir: Path, k: int, reference_values=None) -> None:
-    values = final["S21_local_isolation_score"].to_numpy(dtype=float)
+    values = final["S21_representation_isolation"].to_numpy(dtype=float)
     train_values = values[train_mask] if reference_values is None else np.asarray(reference_values)
     quantiles = [0.01, 0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95, 0.99]
-    _, s22_thresholds = add_s22_rarity(final[["tile_id", "split", "S21_local_isolation_score"]], train_mask, reference_values)
+    _, s22_thresholds = add_s22_rarity(final[["tile_id", "split", "S21_representation_isolation"]], train_mask, reference_values)
     s22_counts = (
-        final["S22_representation_rarity_class"]
+        final["S22_representation_isolation_class"]
         .value_counts()
         .reindex(S22_LABELS, fill_value=0)
         .rename_axis("label")
@@ -143,7 +143,7 @@ def summarize(final: pd.DataFrame, train_mask: np.ndarray, out_dir: Path, k: int
 
     summary = {
         "family": "S2",
-        "computed_tasks": ["S21_local_isolation_score", "S22_representation_rarity_class"],
+        "computed_tasks": ["S21_representation_isolation", "S22_representation_isolation_class"],
         "n_tiles": int(len(final)),
         "train_tiles": int(train_mask.sum()),
         "reference_train_tiles": len(train_values),
@@ -158,7 +158,7 @@ def summarize(final: pd.DataFrame, train_mask: np.ndarray, out_dir: Path, k: int
         "split_quantiles": {},
     }
     for split, group in final.groupby("split"):
-        split_values = group["S21_local_isolation_score"].to_numpy(dtype=float)
+        split_values = group["S21_representation_isolation"].to_numpy(dtype=float)
         summary["split_quantiles"][str(split)] = {str(q): float(np.quantile(split_values, q)) for q in quantiles}
     (out_dir / "s2_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -196,7 +196,7 @@ def build_outputs(token_cache: Path, out_dir: Path, k: int, n_jobs: int, referen
         x_all = transform_space(cls, reference["space"])
         final = reference_isolation(x_all, meta, reference["s2"], k, n_jobs)
         table = reference["tables"]["s2"]
-        reference_values = table.loc[table["split"].eq("train"), "S21_local_isolation_score"].to_numpy(dtype=float)
+        reference_values = table.loc[table["split"].eq("train"), "S21_representation_isolation"].to_numpy(dtype=float)
     final, _ = add_s22_rarity(final, train_mask, reference_values)
     final.to_csv(out_dir / "s2_final_table.csv", index=False)
     summarize(final, train_mask, out_dir, k=k, reference_values=reference_values)

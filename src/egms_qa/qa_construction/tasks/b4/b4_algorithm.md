@@ -16,13 +16,13 @@ B4 summarizes strong acceleration across the observation points in a tile. Accel
 ### Targets
 
 ```text
-B41_acc_abs_p90 = percentile(abs(point acceleration), 90)
+B41_90th_percentile_of_absolute_mp_acceleration_mm_yr2 = percentile(abs(point acceleration), 90)
 ```
 
 B42 is derived from B41:
 
 ```text
-B42_european_acceleration_typicality =
+B42_acceleration_tail_z_score_class =
     low       if B41 <= 0.491
     typ_low   if 0.491 < B41 <= 0.697
     typ_high  if 0.697 < B41 <= 0.989

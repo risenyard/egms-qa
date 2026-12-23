@@ -54,7 +54,7 @@ For each of the 10,000 released tiles:
 
 ```text
 fast_tail_bin = bin_abs_velocity_p90 >= T_fast
-C41_fast_tail_bin_fraction =
+C41_fraction_of_high_velocity_cells =
     count(fast_tail_bin over valid bins) / count(valid bins)
 ```
 

@@ -18,7 +18,7 @@ The subsidence-band cutoffs are corpus-relative quantiles from the European cand
 ### Targets
 
 ```text
-B21_mean_velocity_mm_yr = mean(point mean_velocity)
+B21_mean_vertical_velocity_mm_yr = mean(point mean_velocity)
 ```
 
 Before classifying B21, compute the 10th and 90th percentiles of the same point
@@ -32,22 +32,22 @@ direction = uplift if velocity_p90 > abs(velocity_p10) else non_uplift
 ```
 
 This is also the [B34 direction rule](../b3/b3_algorithm.md). B2 stores its locally
-computed result as `B34_uplift_protected_direction` for traceability.
+computed result as `B34_direction_of_larger_velocity_tail` for traceability.
 B22 then applies the uplift label or a subsidence band:
 
 ```text
 if direction == uplift:
-    B22_mean_subsidence_intensity_band = uplift
-elif B21_mean_velocity_mm_yr <= -1.47:
-    B22_mean_subsidence_intensity_band = high
-elif B21_mean_velocity_mm_yr <= -1.215:
-    B22_mean_subsidence_intensity_band = high_mid
-elif B21_mean_velocity_mm_yr <= -0.971:
-    B22_mean_subsidence_intensity_band = mid
-elif B21_mean_velocity_mm_yr <= -0.657:
-    B22_mean_subsidence_intensity_band = low_mid
+    B22_mean_subsidence_class = uplift
+elif B21_mean_vertical_velocity_mm_yr <= -1.47:
+    B22_mean_subsidence_class = high
+elif B21_mean_vertical_velocity_mm_yr <= -1.215:
+    B22_mean_subsidence_class = high_mid
+elif B21_mean_vertical_velocity_mm_yr <= -0.971:
+    B22_mean_subsidence_class = mid
+elif B21_mean_vertical_velocity_mm_yr <= -0.657:
+    B22_mean_subsidence_class = low_mid
 else:
-    B22_mean_subsidence_intensity_band = low
+    B22_mean_subsidence_class = low
 ```
 
 The band cutoffs are **corpus-relative**: fixed quantiles of the full European

@@ -1,15 +1,15 @@
 """Compute the EGMS-QA C3 deformation-front family table.
 
 Primary scalar:
-  C31_deformation_front_strength_mm_yr =
+  C31_differential_velocity_between_adjacent_cells_mm_yr =
       p90(abs(mean_velocity difference between adjacent valid 8x8 bins))
 
 Location:
-  C32_front_location records the adjacent bin pair with the maximum velocity jump,
+  C32_location_of_largest_differential_velocity records the adjacent bin pair with the maximum velocity jump,
   formatted as r{row_a}c{col_a}-r{row_b}c{col_b}.
 
 Class:
-  C33_deformation_front_strength_class is a corpus-relative class from C31.
+  C33_differential_velocity_class is a corpus-relative class from C31.
 """
 from __future__ import annotations
 
@@ -45,9 +45,9 @@ def _train_thresholds(df: pd.DataFrame, column: str, quantiles: list[float]) -> 
 
 def _add_front_strength_class(df: pd.DataFrame, reference: pd.DataFrame | None = None) -> tuple[pd.DataFrame, list[float]]:
     df = df.copy()
-    thresholds = _train_thresholds(df if reference is None else reference, "C31_deformation_front_strength_mm_yr", C33_QUANTILES)
-    df["C33_deformation_front_strength_class"] = pd.cut(
-        df["C31_deformation_front_strength_mm_yr"].astype(float),
+    thresholds = _train_thresholds(df if reference is None else reference, "C31_differential_velocity_between_adjacent_cells_mm_yr", C33_QUANTILES)
+    df["C33_differential_velocity_class"] = pd.cut(
+        df["C31_differential_velocity_between_adjacent_cells_mm_yr"].astype(float),
         bins=[-np.inf, *thresholds, np.inf],
         labels=C33_LABELS,
         include_lowest=True,
@@ -114,8 +114,8 @@ def _read_one(row: tuple[str, str, str]) -> dict[str, object]:
     return {
         "tile_id": str(tile_id),
         "split": str(split),
-        "C31_deformation_front_strength_mm_yr": p90,
-        "C32_front_location": _format_pair(max_pair),
+        "C31_differential_velocity_between_adjacent_cells_mm_yr": p90,
+        "C32_location_of_largest_differential_velocity": _format_pair(max_pair),
     }
 
 
@@ -139,9 +139,9 @@ def main() -> None:
         [
             "tile_id",
             "split",
-            "C31_deformation_front_strength_mm_yr",
-            "C32_front_location",
-            "C33_deformation_front_strength_class",
+            "C31_differential_velocity_between_adjacent_cells_mm_yr",
+            "C32_location_of_largest_differential_velocity",
+            "C33_differential_velocity_class",
         ]
     ]
     out_dir = Path(args.out_dir)
@@ -152,9 +152,9 @@ def main() -> None:
     print(f"wrote {out_path}")
     print(f"n_tiles={len(df)}")
     print(f"C33 train thresholds p10/p50/p90={thresholds}")
-    print(df["C31_deformation_front_strength_mm_yr"].describe(percentiles=[0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_string())
-    print(df["C32_front_location"].value_counts().head(12).to_string())
-    print(df["C33_deformation_front_strength_class"].value_counts().to_string())
+    print(df["C31_differential_velocity_between_adjacent_cells_mm_yr"].describe(percentiles=[0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_string())
+    print(df["C32_location_of_largest_differential_velocity"].value_counts().head(12).to_string())
+    print(df["C33_differential_velocity_class"].value_counts().to_string())
 
 
 if __name__ == "__main__":

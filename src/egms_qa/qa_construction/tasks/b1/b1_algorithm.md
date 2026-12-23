@@ -22,7 +22,7 @@ For each tile:
 ```text
 v_mean = mean(point mean_velocity)
 rmse_median = median(point rmse)
-B11_subsidence_snr = -v_mean / (rmse_median + eps)
+B11_mean_subsidence_to_rmse_ratio = -v_mean / (rmse_median + eps)
 ```
 
 The minus sign makes stronger subsidence a larger positive value.
@@ -30,10 +30,10 @@ The minus sign makes stronger subsidence a larger positive value.
 ### Class Rule
 
 ```text
-if B11_subsidence_snr >= 1.0:
-    B12_clear_subsidence_class = clear_subsidence
+if B11_mean_subsidence_to_rmse_ratio >= 1.0:
+    B12_mean_subsidence_above_median_rmse = clear_subsidence
 else:
-    B12_clear_subsidence_class = no_clear_subsidence
+    B12_mean_subsidence_above_median_rmse = no_clear_subsidence
 ```
 
 The threshold `1.0` is a signal-to-noise rule: the tile's average subsidence must be at least as large as the median point RMSE. It is not a European severity threshold and is not fitted from the corpus distribution.

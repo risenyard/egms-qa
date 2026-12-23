@@ -29,7 +29,7 @@ drift_seed = arccos(clip(cosine(summary_full, summary_sub), -1, 1)) / pi
 5. Average across seeds:
 
 ```text
-A11_global_angular_drift = mean_seed(drift_seed)
+A11_sensitivity_of_summary_token_to_mp_subsampling = mean_seed(drift_seed)
 ```
 
 Lower drift means the global representation is more stable. The cosine measures alignment between the two vectors; dividing their angle by pi puts drift on a 0–1 scale.

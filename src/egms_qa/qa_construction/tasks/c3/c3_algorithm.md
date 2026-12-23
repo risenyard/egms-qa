@@ -26,11 +26,11 @@ For each tile:
    bin_mean_velocity = mean(point mean_velocity)
 5. For each horizontal or vertical adjacent valid-bin pair:
    neighbor_diff = abs(bin_mean_velocity_a - bin_mean_velocity_b)
-6. C31_deformation_front_strength_mm_yr = percentile(neighbor_diff, 90)
-7. C32_front_location = adjacent bin pair with max(neighbor_diff)
+6. C31_differential_velocity_between_adjacent_cells_mm_yr = percentile(neighbor_diff, 90)
+7. C32_location_of_largest_differential_velocity = adjacent bin pair with max(neighbor_diff)
 ```
 
-`C32_front_location` is stored as a compact bin-pair string:
+`C32_location_of_largest_differential_velocity` is stored as a compact bin-pair string:
 
 ```text
 r{row_a}c{col_a}-r{row_b}c{col_b}

@@ -31,9 +31,9 @@ from egms_qa.paths import DATA_DIR, OUTPUTS_DIR
 
 DEFAULT_TOKEN_CACHE = DATA_DIR / "encoder/tokens/egms_tokens_10k.pt"
 DEFAULT_OUT_DIR = OUTPUTS_DIR / "tasks-rebuilt/s4"
-S41_COL = "S41_encoder_perceived_local_structure_strength"
-S42_COL = "S42_encoder_perceived_local_structure_class"
-S43_COL = "S43_encoder_perceived_local_structure_concentration"
+S41_COL = "S41_variability_of_cell_tokens_within_tile"
+S42_COL = "S42_token_variability_class"
+S43_COL = "S43_concentration_of_token_variability"
 S42_LABELS = [
     "spatially_coherent",
     "weak_local_structure",

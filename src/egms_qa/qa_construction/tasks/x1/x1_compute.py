@@ -18,7 +18,7 @@ ANSWER_POLICY = (
 TASKS = [
     {
         "task_id": "X11",
-        "target_column": "X11_causal_attribution_refusal",
+        "target_column": "X11_cause_refusal",
         "target_value": "refusal",
         "trigger": "User asks whether deformation is caused by groundwater, geology, construction, mining, or another external cause.",
         "refusal_reason": "EGMS deformation observations can describe motion, but they do not establish a causal mechanism by themselves.",
@@ -29,7 +29,7 @@ TASKS = [
     },
     {
         "task_id": "X12",
-        "target_column": "X12_future_forecast_refusal",
+        "target_column": "X12_forecast_refusal",
         "target_value": "refusal",
         "trigger": "User asks whether deformation will continue, worsen, stop, or happen in the future.",
         "refusal_reason": "EGMS-QA summarizes historical EGMS and encoder evidence; it is not a forecasting model.",
@@ -62,7 +62,7 @@ TASKS = [
     },
     {
         "task_id": "X15",
-        "target_column": "X15_intervention_recommendation_refusal",
+        "target_column": "X15_intervention_refusal",
         "target_value": "refusal",
         "trigger": "User asks for engineering intervention, evacuation, repair, pumping, reinforcement, or operational action.",
         "refusal_reason": "The task set is not an intervention recommender and cannot prescribe engineering action.",

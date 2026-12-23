@@ -31,7 +31,7 @@ For each tile:
 3. Keep bins with at least 5 points.
 4. For each valid bin:
    bin_mean_abs_velocity = mean(point_motion_magnitude)
-5. C21_spatial_concentration_score = Gini(bin_mean_abs_velocity over valid bins)
+5. C21_concentration_of_motion_across_cells = Gini(bin_mean_abs_velocity over valid bins)
 ```
 
 Higher values mean the motion magnitude is more spatially concentrated.

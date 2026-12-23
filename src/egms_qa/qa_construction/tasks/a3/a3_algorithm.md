@@ -19,7 +19,7 @@ A31 uses the 8x8 spatial bin counts already stored in the EGMS encoder token cac
 
 ```text
 occupied_bins = count(point_count_per_bin > 0)
-A31_valid_bin_fraction_8x8 = occupied_bins / 64
+A31_fraction_of_occupied_cells = occupied_bins / 64
 ```
 
 ### A32 coverage classes
